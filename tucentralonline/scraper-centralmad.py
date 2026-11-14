@@ -139,18 +139,19 @@ def main():
                             url += f'page/{page_num}/'
                         respuesta = page.goto(url, wait_until='domcontentloaded', timeout=45000)
                         estado = respuesta.status if respuesta else None
-                        if estado == 404 and page_num > 1:
-                            tarjetas = 0
-                            spans = []
-                        else:
-                            if estado != 200:
-                                raise RuntimeError(f'TuCentral devolvió HTTP {estado} en {url}; se conserva el checkpoint')
-                            if page.locator('text=Wordfence').count() or page.locator('text=Tu acceso a este sitio ha sido limitado').count():
-                                raise RuntimeError(f'Wordfence bloqueó {url}; se conserva el checkpoint')
-                            tarjetas = page.locator('li.product').count()
-                            spans = page.locator('span.gtm4wp_productdata').evaluate_all(
-                                "els => els.map(el => el.getAttribute('data-gtm4wp_product_data'))"
-                            )
+                        if estado not in (200, 404, 410):
+                            raise RuntimeError(f'TuCentral devolvió HTTP {estado} en {url}; se conserva el checkpoint')
+                        if page.locator('text=Wordfence').count() or page.locator('text=Tu acceso a este sitio ha sido limitado').count():
+                            raise RuntimeError(f'Wordfence bloqueó {url}; se conserva el checkpoint')
+                        tarjetas = page.locator('li.product').count()
+                        # Algunas categorías públicas responden 410 aunque muestran productos válidos.
+                        if estado == 410 and not tarjetas:
+                            raise RuntimeError(f'TuCentral devolvió HTTP 410 sin productos en {url}; se conserva el checkpoint')
+                        if estado == 404 and not tarjetas and page_num == 1:
+                            print(f'{nombre_sede} | {categoria} | categoría ausente (HTTP 404)', flush=True)
+                        spans = page.locator('span.gtm4wp_productdata').evaluate_all(
+                            "els => els.map(el => el.getAttribute('data-gtm4wp_product_data'))"
+                        )
                         if not tarjetas:
                             paginas_guardadas[clave] = []
                             with CHECKPOINT.open('a', encoding='utf-8') as archivo:
