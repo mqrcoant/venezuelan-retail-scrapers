@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 URL = 'https://datastudio.google.com/reporting/f7732857-56bb-4557-8433-6cee0b5cd775/page/V2xOF'
 ROOT = Path(__file__).resolve().parents[1]
 CHECKPOINT = ROOT / 'logs' / 'farmatencion_checkpoint.jsonl'
-OUTPUT = ROOT / 'finales' / 'catalogo_completo_farmatencion.xlsx'
+OUTPUT = ROOT / 'zz-finales' / 'catalogo_completo_farmatencion.xlsx'
 
 
 def leer_checkpoint():

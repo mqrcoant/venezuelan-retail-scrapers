@@ -4,7 +4,7 @@ import time
 import os
 import random
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error as PlaywrightError, sync_playwright
 
 CHECKPOINT = Path(__file__).resolve().parent.parent / 'logs' / 'tucentral_checkpoint.jsonl'
 
@@ -137,7 +137,16 @@ def main():
                         url = f'https://tucentralonline.com/{slug_sede}/comprar/{categoria}/'
                         if page_num > 1:
                             url += f'page/{page_num}/'
-                        respuesta = page.goto(url, wait_until='domcontentloaded', timeout=45000)
+                        for intento in range(3):
+                            try:
+                                respuesta = page.goto(url, wait_until='domcontentloaded', timeout=45000)
+                                break
+                            except PlaywrightError as exc:
+                                if intento == 2:
+                                    raise
+                                pausa = 8 * (intento + 1)
+                                print(f'Fallo transitorio de navegación en {url}: {exc}; reintento en {pausa}s', flush=True)
+                                time.sleep(pausa)
                         estado = respuesta.status if respuesta else None
                         if estado not in (200, 404, 410):
                             raise RuntimeError(f'TuCentral devolvió HTTP {estado} en {url}; se conserva el checkpoint')
@@ -146,7 +155,10 @@ def main():
                         tarjetas = page.locator('li.product').count()
                         # Algunas categorías públicas responden 410 aunque muestran productos válidos.
                         if estado == 410 and not tarjetas:
-                            raise RuntimeError(f'TuCentral devolvió HTTP 410 sin productos en {url}; se conserva el checkpoint')
+                            sin_productos = page.get_by_text('No products were found matching your selection.').count()
+                            if not sin_productos:
+                                raise RuntimeError(f'TuCentral devolvió HTTP 410 sin productos en {url}; se conserva el checkpoint')
+                            print(f'{nombre_sede} | {categoria} | categoría vacía (HTTP 410)', flush=True)
                         if estado == 404 and not tarjetas and page_num == 1:
                             print(f'{nombre_sede} | {categoria} | categoría ausente (HTTP 404)', flush=True)
                         spans = page.locator('span.gtm4wp_productdata').evaluate_all(
@@ -188,7 +200,7 @@ def main():
         sedes_con_productos = {producto['Sede'] for producto in todos_los_productos}
         if len(sedes_con_productos) != len(SEDES):
             raise RuntimeError(f'Solo hay datos de {len(sedes_con_productos)} de {len(SEDES)} sedes')
-        salida_dir = Path(__file__).resolve().parents[1] / 'finales' / 'tucentralonline'
+        salida_dir = Path(__file__).resolve().parents[1] / 'zz-finales' / 'tucentralonline'
         salida_dir.mkdir(parents=True, exist_ok=True)
         detalle = procesar_y_guardar_excel(todos_los_productos, str(salida_dir / 'inventario_consolidado_tucentral.xlsx'))
         detalle.to_excel(salida_dir / 'inventario_por_sede_tucentral.xlsx', index=False)

@@ -48,7 +48,7 @@ def exportar_xlsx(nombre_archivo, datos, columnas):
     """Función auxiliar para exportar las listas a XLSX en la ruta absoluta especificada"""
     if datos:
         # 1. Ruta absoluta de Kuantip
-        carpeta = os.path.join(os.path.dirname(os.path.dirname(__file__)), "finales", "kalea")
+        carpeta = os.path.join(os.path.dirname(os.path.dirname(__file__)), "zz-finales", "kalea")
         os.makedirs(carpeta, exist_ok=True)
         
         # 2. Construir la ruta completa
@@ -189,7 +189,7 @@ if __name__ == "__main__":
     for name, s_id in STORES.items():
         catalogo_total.extend(scrape_kalea_catalog(name, s_id, current_rate))
     if catalogo_total:
-        carpeta = os.path.join(os.path.dirname(os.path.dirname(__file__)), "finales", "kalea")
+        carpeta = os.path.join(os.path.dirname(os.path.dirname(__file__)), "zz-finales", "kalea")
         os.makedirs(carpeta, exist_ok=True)
         pd.DataFrame(catalogo_total).to_excel(
             os.path.join(carpeta, "kalea_catalogo_completo.xlsx"), index=False

@@ -369,7 +369,7 @@ def extraer_catalogo():
     )
     df["Dispo."] = pd.to_numeric(df["Dispo."], errors="coerce")
 
-    salida = Path(__file__).resolve().parents[1] / "finales" / "catalogo_completo_farmatencion.xlsx"
+    salida = Path(__file__).resolve().parents[1] / "zz-finales" / "catalogo_completo_farmatencion.xlsx"
     salida.parent.mkdir(parents=True, exist_ok=True)
     df.to_excel(salida, index=False)
     CHECKPOINT.unlink(missing_ok=True)

@@ -5,9 +5,9 @@ Este repositorio tiene como raíz la antigua carpeta `scripts`. El commit `72e8c
 ## Estructura
 
 - `pipeline.py`: ejecuta una tienda o todas, comprueba que cada salida sea de la corrida nueva y convierte CSV finales a XLSX sin transformar EAN/SKU en números.
-- `finales/`: resultados nuevos listos para revisar. Las tiendas con múltiples archivos usan una subcarpeta (`kalea`, `dataprecio`, `emporium`, `farmago`, `locatel`, `saas`, `farma-actual`, `tucentralonline`).
-- [`finales/README.md`](finales/README.md): índice que distingue cada catálogo nuevo del histórico conservado en el commit primitivo.
-- Carpeta de cada tienda: scraper, pruebas históricas y archivos de trabajo. Los archivos antiguos que siguen allí no representan necesariamente una corrida actual.
+- `zz-finales/`: resultados nuevos listos para revisar. Las tiendas con múltiples archivos usan una subcarpeta (`kalea`, `dataprecio`, `emporium`, `farmago`, `locatel`, `saas`, `farma-actual`, `tucentralonline`).
+- [`zz-finales/README.md`](zz-finales/README.md): índice que distingue cada catálogo nuevo del histórico conservado en el commit primitivo.
+- Carpeta de cada tienda: scraper, pruebas históricas y archivos de trabajo. Las tiendas con precios aprobados llevan `-final`; `dataprecio-final` conserva su nombre anterior, pero aún no tiene catálogo nuevo validado. Los archivos antiguos que siguen allí no representan necesariamente una corrida actual.
 - `logs/`: un log por script y resumen JSON por corrida; no se publica.
 - `backoffice/` y `experimento-iva/`: trabajos exteriores a tiendas, organizados y excluidos de las corridas.
 - `tantovital/NO_USAR.md`: precios no confiables; se omite por decisión expresa del usuario.
@@ -19,13 +19,11 @@ python -m pip install -r requirements.txt
 python -m playwright install chromium
 python pipeline.py --list
 $env:BCV_RATE = '904.45'  # indicar la tasa correspondiente a la fecha de la corrida
-$env:PLAZA_EMAIL = '<usuario>'
-$env:PLAZA_PASSWORD = '<contraseña>'
 python pipeline.py --store kalea
 python pipeline.py --all --timeout 1800
 ```
 
-No escribas credenciales en scripts ni en archivos rastreados por Git. `BCV_RATE` es necesaria para Farmago, Locatel y Farma Actual. Plaza necesita sus dos variables. El pipeline informa `pendiente` si faltan.
+No escribas credenciales en scripts ni en archivos rastreados por Git. Para Plaza, rellena `PLAZA_EMAIL` y `PLAZA_PASSWORD` en `.env` dentro de esta carpeta; el pipeline y el scraper directo lo cargan automáticamente. `.env` está excluido de Git. `BCV_RATE` es necesaria para Farmago, Locatel y Farma Actual. El pipeline informa `pendiente` si falta algún dato.
 
 Dataprecio ejecuta en orden el scraper inicial, los dos rescates y el separador. Fusiona por `ID_Dataprecio` y `Tienda` y exige las 17 tiendas antes de publicar los Excel. Si el sitio no muestra productos reales o la paginación verificable, no se publica un resultado incompleto.
 

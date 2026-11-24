@@ -1,7 +1,7 @@
 """Ejecuta cada tienda desde su carpeta y publica únicamente salidas nuevas.
 
 Uso: python pipeline.py --list | --store kalea | --all
-Los CSV de trabajo permanecen junto al scraper; los Excel finales van a finales/.
+Los CSV de trabajo permanecen junto al scraper; los Excel finales van a zz-finales/.
 """
 
 from __future__ import annotations
@@ -12,38 +12,40 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import zipfile
 from datetime import datetime, timezone
 
 import pandas as pd
+from local_env import cargar_credenciales_plaza
 
 
 ROOT = Path(__file__).resolve().parent
-FINALES = ROOT / "finales"
+FINALES = ROOT / "zz-finales"
 LOGS = ROOT / "logs"
 
 # script, CSV generados, subcarpeta de finales. Los scrapers XLSX escriben
-# directamente en finales/ y se comprueban con una marca de tiempo.
+# directamente en zz-finales/ y se comprueban con una marca de tiempo.
 STORES = {
     "badan": ("badan/scraping-badan.py", ["maestro_badan_optimizado.csv"], ""),
     "bodegaBE": ("bodegaBE/scraper-bodegabe.py", [], ""),
-    "celicor": ("celicor/scrpr-celicor-cast.py", ["celicor_la_castellana.csv"], ""),
-    "emporium": ("emporium/scraper-emporium.py", ["catalogo_emporium.csv"], "emporium"),
+    "celicor": ("celicor-final/scrpr-celicor-cast.py", ["celicor_la_castellana.csv"], ""),
+    "emporium": ("emporium-final/scraper-emporium.py", ["catalogo_emporium.csv"], "emporium"),
     "farma-actual": ("farma-actual/scraping-actual.py", ["maestro_tu_farmacia_actual.csv"], "farma-actual"),
     "farmago": ("farmago/scraping-farmago.py", ["maestro_farmago.csv", "pharmago-faltantes.csv"], "farmago"),
     "farmatencion": ("farmatencion/scraper-farmatencion-playwright.py", [], ""),
-    "gama": ("gama/scr-gama.py", ["catalogo_gama_con_imagenes.csv"], ""),
+    "gama": ("gama-final/scr-gama.py", ["catalogo_gama_con_imagenes.csv"], ""),
     "kalea": ("kalea-final/scraper-kalea.py", [], "kalea"),
     "licores-mundiales": ("licores-mundiales/scraper-licmun.py", ["licores_mundiales.csv"], ""),
-    "locatel": ("locatel/scraping-locatel.py", ["prods_locatel.csv", "locatel-faltantes.csv"], "locatel"),
-    "madison": ("madison (por matchear)/scrap-madisoncenter.py", ["maestro_madison.csv"], ""),
-    "MiBodega": ("MiBodega/scraper-mibodega.py", [], ""),
+    "locatel": ("locatel-final/scraping-locatel.py", ["prods_locatel.csv", "locatel-faltantes.csv"], "locatel"),
+    "madison": ("madison-final/scrap-madisoncenter.py", ["maestro_madison.csv"], ""),
+    "MiBodega": ("MiBodega-final/scraper-mibodega.py", [], ""),
     "plaza": ("plaza (falta precio base)/scraping-plazas.py", ["maestro_elplazas.csv"], ""),
-    "rio-market": ("rio-market/scraper-rio.py", [], ""),
-    "saas": ("saas/scraping-saas.py", ["prods_saas.csv", "saas-faltantes.csv", "saas-sin-precio.csv"], "saas"),
-    "superfreshmarket": ("superfreshmarket/scraping-superfreshmkt.py", ["maestro_super_fresh_market.csv"], ""),
-    "tucentralonline": ("tucentralonline/scraper-centralmad.py", [], "tucentralonline"),
-    "tuzonamarket": ("tuzonamarket/scraping-tuzonamarket.py", ["productos_tuzonamarket_completo.csv"], ""),
-    "viva": ("viva/scraper-viva.py", [], ""),
+    "rio-market": ("rio-market-final/scraper-rio.py", [], ""),
+    "saas": ("saas-final/scraping-saas.py", ["prods_saas.csv", "saas-faltantes.csv", "saas-sin-precio.csv"], "saas"),
+    "superfreshmarket": ("superfreshmarket-final/scraping-superfreshmkt.py", ["maestro_super_fresh_market.csv"], ""),
+    "tucentralonline": ("tucentralonline-semi-final/scraper-centralmad.py", [], "tucentralonline"),
+    "tuzonamarket": ("tuzonamarket-final/scraping-tuzonamarket.py", ["productos_tuzonamarket_completo.csv"], ""),
+    "viva": ("viva-final/scraper-viva.py", [], ""),
 }
 
 OPTIONAL_CSV = {"farmago": {"pharmago-faltantes.csv"},
@@ -65,6 +67,41 @@ XLSX = {
 }
 
 SKIP = {"tantovital": "Precios erróneos: datos marcados como no utilizables."}
+
+GOOD_OUTPUTS = {
+    "celicor-final": ["celicor_la_castellana.xlsx"],
+    "emporium-final": ["emporium/catalogo_emporium.xlsx"],
+    "gama-final": ["catalogo_gama_con_imagenes.xlsx"],
+    "kalea-final": ["kalea/kalea_catalogo_completo.xlsx"] + [f"kalea/kalea_{sede}_{tipo}.xlsx" for sede in ("caracas", "carabobo") for tipo in ("estandar", "ecom", "faltantes")],
+    "locatel-final": ["locatel/prods_locatel.xlsx"],
+    "madison-final": ["maestro_madison.xlsx"],
+    "MiBodega-final": ["mibodega_maestro_total.xlsx"],
+    "rio-market-final": ["riomarket_maestro_total.xlsx"],
+    "saas-final": ["saas/prods_saas.xlsx"],
+    "superfreshmarket-final": ["maestro_super_fresh_market.xlsx"],
+    "tuzonamarket-final": ["productos_tuzonamarket_completo.xlsx"],
+    "viva-final": ["catalogo_viva.xlsx"],
+}
+
+
+def zip_good() -> int:
+    status = (ROOT / "ESTADO_PRECIOS.md").read_text(encoding="utf-8")
+    good = [line.split("|")[1].strip() for line in status.splitlines()
+            if line.startswith("|") and line.split("|")[1].strip() in GOOD_OUTPUTS]
+    sources = [FINALES / filename for store in good for filename in GOOD_OUTPUTS[store]]
+    if not sources or any(not path.is_file() or path.stat().st_size == 0 for path in sources):
+        raise FileNotFoundError("Falta un Excel final de las tiendas con precio bueno")
+    target = FINALES / f"catalogos_precio_bueno_{datetime.now():%Y%m%d}.zip"
+    temporary = target.with_suffix(".tmp.zip")
+    with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as bundle:
+        for path in sources:
+            bundle.write(path, path.relative_to(FINALES).as_posix())
+    with zipfile.ZipFile(temporary) as bundle:
+        if bundle.testzip() is not None or len(bundle.namelist()) != len(sources):
+            raise RuntimeError("El ZIP no pasó la verificación")
+    temporary.replace(target)
+    print(f"ZIP: {target} | {len(good)} tiendas | {len(sources)} Excel", flush=True)
+    return 0
 
 DATAPRECIO_STAGES = (
     ("scraping-dataprecio1.py", "catalogo_maestro_dataprecio_*.csv"),
@@ -227,15 +264,19 @@ def run_dataprecio(timeout: int, run_id: str) -> dict:
 
 
 def main() -> int:
+    cargar_credenciales_plaza()
     parser = argparse.ArgumentParser(description=__doc__)
     choice = parser.add_mutually_exclusive_group(required=True)
     choice.add_argument("--store", choices=sorted(set(STORES) | set(SKIP) | {"dataprecio"}))
     choice.add_argument("--all", action="store_true")
     choice.add_argument("--list", action="store_true")
+    choice.add_argument("--zip-good", action="store_true", help="comprime los Excel verificados sin volver a scrapear")
     parser.add_argument("--exclude", nargs="*", default=[], choices=sorted(set(STORES) | set(SKIP) | {"dataprecio"}))
     parser.add_argument("--timeout", type=int, default=3600, help="segundos por tienda")
     parser.add_argument("--resume", action="store_true", help="continúa tiendas con checkpoint local")
     args = parser.parse_args()
+    if args.zip_good:
+        return zip_good()
     if args.list:
         for name in sorted(set(STORES) | set(SKIP) | {"dataprecio"}):
             print(f"{name}: {'EXCLUIDA' if name in SKIP else '3 scrapers + separador' if name == 'dataprecio' else STORES[name][0]}")

@@ -5,7 +5,7 @@ from playwright.async_api import async_playwright
 import pandas as pd
 from pathlib import Path
 
-FINAL_DIR = Path(__file__).resolve().parents[1] / "finales"
+FINAL_DIR = Path(__file__).resolve().parents[1] / "zz-finales"
 FINAL_DIR.mkdir(parents=True, exist_ok=True)
 
 # ==========================================

@@ -8,3 +8,15 @@ logs/
 .env.*
 backoffice/*.db
 backoffice/*.csv
+backoffice/exportar_finales_imgs.py
+zz-finales-imgs/
+zz-finales/zz-finales-imgs/
+.vscode/
+*.db
+*.db-shm
+*.db-wal
+*.tmp.csv
+plansuarez/*.csv.tmp
+zz-finales/*.zip
+# Referencia local recibida, sin corrida reproducible ni validación actual.
+plansuarez/catalogo_plansuarez_ean_actualizado.xlsx

@@ -6,7 +6,7 @@ import time
 import re
 from pathlib import Path
 
-FINAL_DIR = Path(__file__).resolve().parents[1] / "finales"
+FINAL_DIR = Path(__file__).resolve().parents[1] / "zz-finales"
 FINAL_DIR.mkdir(parents=True, exist_ok=True)
 
 def iniciar_navegador():

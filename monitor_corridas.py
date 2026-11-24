@@ -16,24 +16,35 @@ TIENDAS = {
     "Farmatención": {
         "checkpoint": LOGS / "farmatencion_checkpoint.jsonl",
         "log_pattern": "*_farmatencion_scraper-farmatencion-playwright.log",
-        "finales": [ROOT / "finales" / "catalogo_completo_farmatencion.xlsx"],
+        "finales": [ROOT / "zz-finales" / "catalogo_completo_farmatencion.xlsx"],
         "unidad": "productos consultados",
         "excluir": b'--- All Others ---',
     },
     "TuCentral": {
         "checkpoint": LOGS / "tucentral_checkpoint.jsonl",
-        "log_pattern": "*_tucentralonline_scraper-centralmad.log",
+        "log_pattern": "*_tucentralonline*_scraper-centralmad.log",
         "finales": [
-            ROOT / "finales" / "tucentralonline" / "inventario_consolidado_tucentral.xlsx",
-            ROOT / "finales" / "tucentralonline" / "inventario_por_sede_tucentral.xlsx",
+            ROOT / "zz-finales" / "tucentralonline" / "inventario_consolidado_tucentral.xlsx",
+            ROOT / "zz-finales" / "tucentralonline" / "inventario_por_sede_tucentral.xlsx",
         ],
         "unidad": "páginas guardadas",
+    },
+    "Locatel": {
+        "log_pattern": "*_locatel*_scraping-locatel.log",
+        "finales": [ROOT / "zz-finales" / "locatel" / "prods_locatel.xlsx"],
+        "unidad": "líneas de avance",
+    },
+    "SaaS": {
+        "checkpoint": LOGS / "saas_checkpoint.jsonl",
+        "log_pattern": "*_saas*_scraping-saas.log",
+        "finales": [ROOT / "zz-finales" / "saas" / "prods_saas.xlsx"],
+        "unidad": "registros de avance",
     },
 }
 
 
-def contar_lineas(path: Path, excluir: bytes | None = None) -> int:
-    if not path.exists():
+def contar_lineas(path: Path | None, excluir: bytes | None = None) -> int:
+    if path is None or not path.exists():
         return 0
     with path.open("rb") as source:
         if excluir:
@@ -50,7 +61,7 @@ def ultimo_mensaje(path: Path | None) -> str:
 
 
 def revisar(nombre: str, config: dict, ahora: datetime) -> dict:
-    checkpoint = config["checkpoint"]
+    checkpoint = config.get("checkpoint")
     logs = list(LOGS.glob(config["log_pattern"]))
     ultimo_log = max(logs, key=lambda path: path.stat().st_mtime) if logs else None
     ultima_actividad = max(
@@ -58,8 +69,8 @@ def revisar(nombre: str, config: dict, ahora: datetime) -> dict:
         default=0,
     )
     finales = config["finales"]
-    checkpoint_modificado = checkpoint.stat().st_mtime if checkpoint.exists() else 0
-    terminada = all(path.exists() and path.stat().st_mtime > checkpoint_modificado for path in finales)
+    inicio = datetime.strptime(ultimo_log.name[:15], "%Y%m%d_%H%M%S").timestamp() if ultimo_log else float("inf")
+    terminada = all(path.exists() and path.stat().st_mtime > inicio for path in finales)
     reciente = ultima_actividad and datetime.fromtimestamp(ultima_actividad, ahora.tzinfo) >= ahora - timedelta(minutes=90)
     mensaje = ultimo_mensaje(ultimo_log)
     error = mensaje.startswith(("RuntimeError:", "TimeoutError:", "Error:"))
@@ -67,7 +78,7 @@ def revisar(nombre: str, config: dict, ahora: datetime) -> dict:
     return {
         "tienda": nombre,
         "estado": estado,
-        "cantidad": contar_lineas(checkpoint, config.get("excluir")),
+        "cantidad": contar_lineas(checkpoint if checkpoint and checkpoint.exists() else ultimo_log, config.get("excluir")),
         "unidad": config["unidad"],
         "ultima_actividad": datetime.fromtimestamp(ultima_actividad, ahora.tzinfo).strftime("%Y-%m-%d %H:%M:%S") if ultima_actividad else "Sin actividad",
         "ultimo_mensaje": mensaje,
@@ -83,7 +94,7 @@ def main() -> None:
         "",
         f"Actualizado: {ahora:%Y-%m-%d %H:%M:%S %Z}",
         "",
-        "El avance cuenta entradas del checkpoint; no equivale a las filas finales del catálogo.",
+        "El avance cuenta entradas del checkpoint o líneas de log; no equivale a las filas finales del catálogo.",
         "",
     ]
     for dato in resultados:
