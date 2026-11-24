@@ -12,6 +12,7 @@ Este repositorio tiene como raíz la antigua carpeta `scripts`. El commit `72e8c
 - `backoffice/` y `experimento-iva/`: trabajos exteriores a tiendas, organizados y excluidos de las corridas.
 - `tantovital/NO_USAR.md`: precios no confiables; se omite por decisión expresa del usuario.
 - `tests/`: pruebas de integración y controles de publicación de Plan Suárez.
+- [`docs/ESTADO_SCRAPERS.md`](docs/ESTADO_SCRAPERS.md): bloqueos comprobados, problemas de calidad y correcciones pendientes.
 
 ## Ejecutar
 
