@@ -39,6 +39,7 @@ STORES = {
     "locatel": ("locatel-final/scraping-locatel.py", ["prods_locatel.csv", "locatel-faltantes.csv"], "locatel"),
     "madison": ("madison-final/scrap-madisoncenter.py", ["maestro_madison.csv"], ""),
     "MiBodega": ("MiBodega-final/scraper-mibodega.py", [], ""),
+    "plansuarez": ("plansuarez/scrprplansuarez.py", ["catalogo_plansuarez.csv"], "plansuarez"),
     "plaza": ("plaza (falta precio base)/scraping-plazas.py", ["maestro_elplazas.csv"], ""),
     "rio-market": ("rio-market-final/scraper-rio.py", [], ""),
     "saas": ("saas-final/scraping-saas.py", ["prods_saas.csv", "saas-faltantes.csv", "saas-sin-precio.csv"], "saas"),
@@ -181,6 +182,14 @@ def run_store(name: str, timeout: int, run_id: str) -> dict:
                 if filename in OPTIONAL_CSV.get(name, set()):
                     continue
                 raise FileNotFoundError(f"No se generó CSV nuevo: {source}")
+            if name == "plansuarez":
+                from plansuarez.scrprplansuarez import COLUMNAS, validar_productos
+                frame = pd.read_csv(source, dtype=str, encoding="utf-8-sig", keep_default_na=False)
+                if not set(COLUMNAS).issubset(frame.columns):
+                    raise ValueError("El CSV de Plan Suárez no tiene el esquema esperado")
+                validar_productos(frame.to_dict("records"))
+                if frame["product_id"].duplicated().any():
+                    raise ValueError("El CSV de Plan Suárez tiene product_id duplicados")
             dest, rows = publish_csv(source, final_dir)
             outputs.append({"ruta": str(dest.relative_to(ROOT)), "filas": rows})
         if name == "emporium":

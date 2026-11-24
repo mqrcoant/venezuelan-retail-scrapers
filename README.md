@@ -11,6 +11,7 @@ Este repositorio tiene como raíz la antigua carpeta `scripts`. El commit `72e8c
 - `logs/`: un log por script y resumen JSON por corrida; no se publica.
 - `backoffice/` y `experimento-iva/`: trabajos exteriores a tiendas, organizados y excluidos de las corridas.
 - `tantovital/NO_USAR.md`: precios no confiables; se omite por decisión expresa del usuario.
+- `tests/`: pruebas de integración y controles de publicación de Plan Suárez.
 
 ## Ejecutar
 
@@ -42,3 +43,16 @@ TuCentral usa Playwright visible y pausas aleatorias de 3,5 a 7,5 segundos por p
 Emporium guarda el catálogo completo y un archivo `revisar_emporium.xlsx` con códigos de barras de formato dudoso o precios no positivos. SaaS separa productos con precio, sin precio y sin EAN/SKU; ninguna de estas tres salidas suma `Tax` al precio mostrado.
 
 Farmatención usa ahora `scraper-farmatencion-playwright.py`; el antiguo Selenium queda como referencia. En la revisión del 14/11/2026, la lista pública mostró 5.001 nombres y la tabla sin filtrar 27.664 filas. Para exigir una cobertura comparable en esa corrida, define `FARMATENCION_MIN_PRODUCTS=5000` y `FARMATENCION_MIN_ROWS=27000` antes de usar `--store farmatencion --resume`.
+
+## Plan Suárez
+
+```powershell
+python pipeline.py --store plansuarez --timeout 14400
+python -m unittest discover -s tests -v
+```
+
+El scraper directo está en `plansuarez/scrprplansuarez.py`. Recorre categorías y paginación, confirma precios en las fichas y genera `plansuarez/catalogo_plansuarez.csv`. El pipeline valida el esquema y publica `zz-finales/plansuarez/catalogo_plansuarez.xlsx`, conservando EAN como texto y precios como números. Un producto aparece una sola vez por `product_id`, aunque pertenezca a varias categorías.
+
+Si faltan categorías, páginas o precios confirmados en bolívares, la corrida falla y conserva los archivos anteriores. No tiene reanudación: el CSV publicable se reemplaza al completar todas las categorías. La columna `ean` proviene del nombre de la imagen; no acredita por sí sola que el código sea un GTIN válido.
+
+La consulta del 23/11/2026 encontró una verificación de acceso sin catálogo. La integración está probada localmente; falta completar y revisar una corrida real antes de incluir Plan Suárez entre los precios aprobados o en `--zip-good`. El Excel local `catalogo_plansuarez_ean_actualizado.xlsx` se conserva como referencia y queda fuera de Git.
