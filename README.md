@@ -5,6 +5,7 @@ Este repositorio tiene como raíz la antigua carpeta `scripts`. El commit `72e8c
 ## Estructura
 
 - `pipeline.py`: ejecuta una tienda o todas, comprueba que cada salida sea de la corrida nueva y convierte CSV finales a XLSX sin transformar EAN/SKU en números.
+- Farmatodo conserva su salida JSON nativa con precios y stock por ciudad; [notas y configuración](farmatodo/farmatodo-notes.md).
 - `zz-finales/`: resultados nuevos listos para revisar. Las tiendas con múltiples archivos usan una subcarpeta (`kalea`, `dataprecio`, `emporium`, `farmago`, `locatel`, `saas`, `farma-actual`, `tucentralonline`).
 - [`zz-finales/README.md`](zz-finales/README.md): índice que distingue cada catálogo nuevo del histórico conservado en el commit primitivo.
 - Carpeta de cada tienda: scraper, pruebas históricas y archivos de trabajo. Las tiendas con precios aprobados llevan `-final`; `dataprecio-final` conserva su nombre anterior, pero aún no tiene catálogo nuevo validado. Los archivos antiguos que siguen allí no representan necesariamente una corrida actual.
@@ -57,3 +58,14 @@ El scraper directo está en `plansuarez/scrprplansuarez.py`. Recorre categorías
 Si faltan categorías, páginas o precios confirmados en bolívares, la corrida falla y conserva los archivos anteriores. No tiene reanudación: el CSV publicable se reemplaza al completar todas las categorías. La columna `ean` proviene del nombre de la imagen; no acredita por sí sola que el código sea un GTIN válido.
 
 La consulta del 23/11/2026 encontró una verificación de acceso sin catálogo. La integración está probada localmente; falta completar y revisar una corrida real antes de incluir Plan Suárez entre los precios aprobados o en `--zip-good`. El Excel local `catalogo_plansuarez_ean_actualizado.xlsx` se conserva como referencia y queda fuera de Git.
+
+## Farmatodo
+
+```powershell
+python pipeline.py --store farmatodo --timeout 43200
+python pipeline.py --store farmatodo --resume --timeout 43200
+```
+
+La primera orden inicia una corrida nueva; la segunda continúa el progreso guardado. Ambas conservan los maestros de ciudades/categorías y el caché de EAN. También se incluye en `--all`. El pipeline requiere `farmatodo/session_tokens.json` y una clave API en `farmatodo/api_config.json` o `FARMATODO_API_KEY`; si faltan, informa `pendiente`. Las notas explican cómo renovar la sesión ante HTTP 401/409.
+
+El resultado se publica de forma atómica en `zz-finales/farmatodo/farmatodo_multicity.json` tras comprobar productos únicos, precios válidos, todas las ciudades esperadas y un checkpoint completo. Se mantiene el JSON anidado, incluyendo precios, stock e imágenes por producto y disponibilidad regional. Los tokens, claves, cachés de EAN, checkpoints y resultados voluminosos quedan fuera de Git.

@@ -20,3 +20,13 @@ plansuarez/*.csv.tmp
 zz-finales/*.zip
 # Referencia local recibida, sin corrida reproducible ni validación actual.
 plansuarez/catalogo_plansuarez_ean_actualizado.xlsx
+# Farmatodo: sesión, configuración local, caché y resultados voluminosos.
+farmatodo/session_tokens.json
+farmatodo/api_config.json
+farmatodo/ean_cache.json
+farmatodo/checkpoint_*.json
+farmatodo/completed_cities.json
+farmatodo/farmatodo_*.json
+farmatodo/*.tmp
+zz-finales/farmatodo/*.json
+zz-finales/farmatodo/*.tmp.json

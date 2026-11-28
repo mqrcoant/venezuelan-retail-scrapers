@@ -1,5 +1,7 @@
 # Catálogos de nuevas corridas
 
+**Farmatodo (28/11/2026):** el pipeline publica `farmatodo/farmatodo_multicity.json` en formato JSON nativo. La reanudación con los archivos locales existentes conserva 7.828 productos, 56 ciudades y 320.836 registros regionales. Es una comprobación de estructura/cobertura del catálogo recibido, no una nueva consulta de precios. El JSON voluminoso queda local, excluido de Git. Ver [notas de Farmatodo](../farmatodo/farmatodo-notes.md).
+
 Todos los `.xlsx` de esta carpeta son resultados creados **después** de la versión primitiva del repositorio. Los archivos anteriores se recuperan exactamente desde el [commit `72e8c2b`](https://github.com/mqrcoant/kuantip-scrapers/tree/72e8c2b); también existe un respaldo local íntegro en `../../sandbox/respaldo-scripts-primitivo.zip`. Los CSV dentro de carpetas de tiendas son archivos de trabajo y pueden haber sido reemplazados por una corrida nueva: para comparar con el pasado, usa ese commit.
 
 | Tienda | Excel nuevos | Filas | Observación |

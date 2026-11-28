@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import shutil
 import zipfile
 from datetime import datetime, timezone
 
@@ -33,6 +34,7 @@ STORES = {
     "farma-actual": ("farma-actual/scraping-actual.py", ["maestro_tu_farmacia_actual.csv"], "farma-actual"),
     "farmago": ("farmago/scraping-farmago.py", ["maestro_farmago.csv", "pharmago-faltantes.csv"], "farmago"),
     "farmatencion": ("farmatencion/scraper-farmatencion-playwright.py", [], ""),
+    "farmatodo": ("farmatodo/scraperfarmatodo.py", [], "farmatodo"),
     "gama": ("gama-final/scr-gama.py", ["catalogo_gama_con_imagenes.csv"], ""),
     "kalea": ("kalea-final/scraper-kalea.py", [], "kalea"),
     "licores-mundiales": ("licores-mundiales/scraper-licmun.py", ["licores_mundiales.csv"], ""),
@@ -55,7 +57,10 @@ OPTIONAL_CSV = {"farmago": {"pharmago-faltantes.csv"},
 NEEDS_BCV = {"farmago", "locatel", "farma-actual"}
 RESUME_ENV = {"saas": "SAAS_RESUME", "emporium": "EMPORIUM_RESUME",
               "superfreshmarket": "SUPERFRESH_RESUME", "tucentralonline": "TUCENTRAL_RESUME",
-              "farmatencion": "FARMATENCION_RESUME"}
+              "farmatencion": "FARMATENCION_RESUME", "farmatodo": "FARMATODO_RESUME"}
+
+# Farmatodo conserva el JSON anidado original con precios y stock por ciudad.
+JSON_OUTPUTS = {"farmatodo": ["farmatodo_multicity.json"]}
 
 XLSX = {
     "bodegaBE": ["bodegon_beplus_maestro.xlsx"],
@@ -158,6 +163,19 @@ def run_store(name: str, timeout: int, run_id: str) -> dict:
     script = ROOT / script_name
     final_dir = FINALES / subfolder if subfolder else FINALES
     started = datetime.now(timezone.utc)
+    if name == "farmatodo":
+        try:
+            tokens = json.loads((script.parent / "session_tokens.json").read_text(encoding="utf-8-sig"))
+            if not isinstance(tokens, dict) or not all(tokens.get(key) for key in (
+                    "token", "tokenIdWebSafe", "idCustomerWebSafe")):
+                raise ValueError("tokens incompletos")
+            config_file = script.parent / "api_config.json"
+            config = json.loads(config_file.read_text(encoding="utf-8-sig")) if config_file.exists() else {}
+            if not os.environ.get("FARMATODO_API_KEY") and not config.get("api_key"):
+                raise ValueError("falta api_key")
+        except (OSError, ValueError, AttributeError):
+            return {"tienda": name, "estado": "pendiente",
+                    "detalle": "Faltan credenciales locales válidas de Farmatodo; revisa farmatodo/farmatodo-notes.md"}
     if name in NEEDS_BCV and not os.environ.get("BCV_RATE"):
         return {"tienda": name, "estado": "pendiente", "detalle": "Falta BCV_RATE"}
     if name == "plaza" and not all(os.environ.get(x) for x in ("PLAZA_EMAIL", "PLAZA_PASSWORD")):
@@ -176,6 +194,26 @@ def run_store(name: str, timeout: int, run_id: str) -> dict:
         csv_names = ["maestro_tu_farmacia_actual.csv", "maestro_tu_farmacia_actual_base.csv"]
     outputs = []
     try:
+        for filename in JSON_OUTPUTS.get(name, []):
+            source = script.parent / filename
+            if not source.is_file() or datetime.fromtimestamp(source.stat().st_mtime, timezone.utc) < started:
+                raise FileNotFoundError(f"No se generó JSON nuevo: {source}")
+            from farmatodo.scraperfarmatodo import validar_catalogo
+            cities = json.loads((script.parent / "cities_stores_map.json").read_text(encoding="utf-8-sig"))
+            completed = json.loads((script.parent / "completed_cities.json").read_text(encoding="utf-8-sig"))
+            if not cities or set(completed) != set(cities):
+                raise ValueError("No se completaron todas las ciudades de Farmatodo")
+            products = json.loads(source.read_text(encoding="utf-8-sig"))
+            stats = validar_catalogo(products, cities)
+            final_dir.mkdir(parents=True, exist_ok=True)
+            destination = final_dir / filename
+            temporary = destination.with_name(destination.stem + ".tmp.json")
+            try:
+                shutil.copyfile(source, temporary)
+                temporary.replace(destination)
+            finally:
+                temporary.unlink(missing_ok=True)
+            outputs.append({"ruta": str(destination.relative_to(ROOT)), **stats})
         for filename in csv_names:
             source = script.parent / filename
             if not source.exists() or datetime.fromtimestamp(source.stat().st_mtime, timezone.utc) < started:
@@ -304,7 +342,9 @@ def main() -> int:
             record = run_dataprecio(args.timeout, run_id)
         else:
             print(f"Ejecutando {name}...", flush=True)
-            if args.resume and name in RESUME_ENV:
+            if name == "farmatodo":
+                os.environ[RESUME_ENV[name]] = "1" if args.resume else "0"
+            elif args.resume and name in RESUME_ENV:
                 os.environ[RESUME_ENV[name]] = "1"
             record = run_store(name, args.timeout, run_id)
         results.append(record)

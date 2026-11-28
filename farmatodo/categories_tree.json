@@ -1,0 +1,1250 @@
+[
+  {
+    "category_id": 1,
+    "total_products": 8776,
+    "department": "Salud y Medicamentos",
+    "category_name": "Botiquín y Primeros Auxilios",
+    "subcategory_name": "Cuidados Primarios",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 2,
+    "total_products": 6109,
+    "department": "Belleza",
+    "category_name": "Cosméticos",
+    "subcategory_name": "Uñas",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 3,
+    "total_products": 6682,
+    "department": "Cuidado Personal",
+    "category_name": "Proteccion Femenina",
+    "subcategory_name": "Higiene Intima",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 4,
+    "total_products": 1276,
+    "department": "Bebé",
+    "category_name": "Higiene Del Bebé",
+    "subcategory_name": "Bebe Cuidado Personal",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 5,
+    "total_products": 2303,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Bebidas",
+    "subcategory_name": "Gaseosas",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 6,
+    "total_products": 2935,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Higiene Del Hogar",
+    "subcategory_name": "Papeles, Servilletas",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 7,
+    "total_products": 334,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Respiratoria y Gripe",
+    "subcategory_name": "Dolor de garganta",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 8,
+    "total_products": 437,
+    "department": "Salud y Medicamentos",
+    "category_name": "Dolor General",
+    "subcategory_name": "Analgésico y Antipiretico",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 9,
+    "total_products": 482,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Digestiva",
+    "subcategory_name": "Digestivos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 10,
+    "total_products": 4285,
+    "department": "Salud y Medicamentos",
+    "category_name": "Medicamentos",
+    "subcategory_name": "Medicamentos",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 11,
+    "total_products": 688,
+    "department": "Salud y Medicamentos",
+    "category_name": "Vitaminas y Productos Naturales",
+    "subcategory_name": "Suplemento Alimenticio",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 12,
+    "total_products": 804,
+    "department": "Salud y Medicamentos",
+    "category_name": "Nutrición y Vida Saludable",
+    "subcategory_name": "Productos Alimenticios",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 13,
+    "total_products": 1105,
+    "department": "Salud y Medicamentos",
+    "category_name": "Botiquín y Primeros Auxilios",
+    "subcategory_name": "Cuidados Primarios",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 14,
+    "total_products": 209,
+    "department": "Salud y Medicamentos",
+    "category_name": "Dermatológicos",
+    "subcategory_name": "Cicatrices y Heridas",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 15,
+    "total_products": 133,
+    "department": "Salud y Medicamentos",
+    "category_name": "Cuidado De Los Pies",
+    "subcategory_name": "Refrescantes y Antimicótico",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 16,
+    "total_products": 125,
+    "department": "Salud y Medicamentos",
+    "category_name": "Incontinencia",
+    "subcategory_name": "Pañales Incontinencia",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 17,
+    "total_products": 687,
+    "department": "Salud y Medicamentos",
+    "category_name": "Rehabilitación y Equipos Médicos",
+    "subcategory_name": "Material Descartable",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 18,
+    "total_products": 674,
+    "department": "Salud y Medicamentos",
+    "category_name": "Cuidado De La Vista",
+    "subcategory_name": "Productos Para Lentes De Contacto",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 19,
+    "total_products": 330,
+    "department": "Salud y Medicamentos",
+    "category_name": "Formulas Magistrales",
+    "subcategory_name": "Formulas Magistrales",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 20,
+    "total_products": 6312,
+    "department": "Belleza",
+    "category_name": "Cosméticos",
+    "subcategory_name": "Uñas",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 22,
+    "total_products": 184,
+    "department": "Belleza",
+    "category_name": "Fragancias",
+    "subcategory_name": "Fragancias",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 23,
+    "total_products": 225,
+    "department": "Belleza",
+    "category_name": "Mercancia General",
+    "subcategory_name": "Bisuteria",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 24,
+    "total_products": 285,
+    "department": "Cuidado Personal",
+    "category_name": "Afeitado",
+    "subcategory_name": "Afeitadoras",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 25,
+    "total_products": 390,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado Bucal",
+    "subcategory_name": "Cremas Dentales",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 26,
+    "total_products": 2207,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado De La Piel",
+    "subcategory_name": "Cuidado Facial",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 27,
+    "total_products": 3448,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado Del Cabello",
+    "subcategory_name": "Tratamiento Para El Cabello",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 28,
+    "total_products": 849,
+    "department": "Cuidado Personal",
+    "category_name": "Higiene Personal",
+    "subcategory_name": "Desodorantes",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 29,
+    "total_products": 79,
+    "department": "Cuidado Personal",
+    "category_name": "Preservativos",
+    "subcategory_name": "Preservativos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 30,
+    "total_products": 289,
+    "department": "Cuidado Personal",
+    "category_name": "Proteccion Femenina",
+    "subcategory_name": "Higiene Intima",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 31,
+    "total_products": 243,
+    "department": "Bebé",
+    "category_name": "Bebe Alimentos",
+    "subcategory_name": "Jugos, Compotas, Cereales, Galletas",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 32,
+    "total_products": 1265,
+    "department": "Bebé",
+    "category_name": "Higiene Del Bebé",
+    "subcategory_name": "Bebe Cuidado Personal",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 33,
+    "total_products": 1975,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Alimentos",
+    "subcategory_name": "Cereales",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 34,
+    "total_products": 694,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Bebidas",
+    "subcategory_name": "Gaseosas",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 35,
+    "total_products": 2054,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Dulces y Snacks",
+    "subcategory_name": "Snacks",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 36,
+    "total_products": 1755,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Decoracion Util Hogar",
+    "subcategory_name": "Cocina, Picnic",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 37,
+    "total_products": 868,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Higiene Del Hogar",
+    "subcategory_name": "Papeles, Servilletas",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 38,
+    "total_products": 213,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Tecnologia",
+    "subcategory_name": "Baterias",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 39,
+    "total_products": 10,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Fotografía",
+    "subcategory_name": "Fotografia Accesorio",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 40,
+    "total_products": 790,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Librería",
+    "subcategory_name": "Oficina, Escolares",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 41,
+    "total_products": 983,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Textiles, Accesorios",
+    "subcategory_name": "Diversion, Entretenimiento",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 42,
+    "total_products": 78,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Respiratoria y Gripe",
+    "subcategory_name": "Dolor de garganta",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 43,
+    "total_products": 79,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Respiratoria y Gripe",
+    "subcategory_name": "Antigripales",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 44,
+    "total_products": 95,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Respiratoria y Gripe",
+    "subcategory_name": "Rinitis Y Descongestionantes",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 45,
+    "total_products": 82,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Respiratoria y Gripe",
+    "subcategory_name": "Tratamiento de la Tos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 46,
+    "total_products": 210,
+    "department": "Salud y Medicamentos",
+    "category_name": "Dolor General",
+    "subcategory_name": "Analgésico y Antipiretico",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 47,
+    "total_products": 38,
+    "department": "Salud y Medicamentos",
+    "category_name": "Dolor General",
+    "subcategory_name": "Ansiolitico Sedante",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 48,
+    "total_products": 22,
+    "department": "Salud y Medicamentos",
+    "category_name": "Dolor General",
+    "subcategory_name": "Antimigrañosos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 49,
+    "total_products": 17,
+    "department": "Salud y Medicamentos",
+    "category_name": "Dolor General",
+    "subcategory_name": "Neuroactivadores",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 50,
+    "total_products": 150,
+    "department": "Salud y Medicamentos",
+    "category_name": "Dolor General",
+    "subcategory_name": "Dolor Muscular y Articular",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 51,
+    "total_products": 85,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Digestiva",
+    "subcategory_name": "Digestivos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 52,
+    "total_products": 60,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Digestiva",
+    "subcategory_name": "Antiácidos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 53,
+    "total_products": 44,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Digestiva",
+    "subcategory_name": "Antiflatulentos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 54,
+    "total_products": 83,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Digestiva",
+    "subcategory_name": "Antiulcerosos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 55,
+    "total_products": 23,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Digestiva",
+    "subcategory_name": "Afecciones Buco-Faringe",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 56,
+    "total_products": 66,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Digestiva",
+    "subcategory_name": "Laxantes",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 57,
+    "total_products": 44,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Digestiva",
+    "subcategory_name": "Antidiarreicos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 58,
+    "total_products": 33,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Digestiva",
+    "subcategory_name": "Antiheméticos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 59,
+    "total_products": 22,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Digestiva",
+    "subcategory_name": "Antiobesidad",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 60,
+    "total_products": 22,
+    "department": "Salud y Medicamentos",
+    "category_name": "Salud Digestiva",
+    "subcategory_name": "Oligoelemento",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 61,
+    "total_products": 114,
+    "department": "Salud y Medicamentos",
+    "category_name": "Vitaminas y Productos Naturales",
+    "subcategory_name": "Vitamina A, A, D OTC",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 62,
+    "total_products": 66,
+    "department": "Salud y Medicamentos",
+    "category_name": "Vitaminas y Productos Naturales",
+    "subcategory_name": "Vitamina B OTC",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 63,
+    "total_products": 75,
+    "department": "Salud y Medicamentos",
+    "category_name": "Vitaminas y Productos Naturales",
+    "subcategory_name": "Vitamina C ",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 64,
+    "total_products": 17,
+    "department": "Salud y Medicamentos",
+    "category_name": "Vitaminas y Productos Naturales",
+    "subcategory_name": "Vitamina E",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 65,
+    "total_products": 10,
+    "department": "Salud y Medicamentos",
+    "category_name": "Vitaminas y Productos Naturales",
+    "subcategory_name": "Protector Hepático",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 66,
+    "total_products": 303,
+    "department": "Salud y Medicamentos",
+    "category_name": "Vitaminas y Productos Naturales",
+    "subcategory_name": "Suplemento Alimenticio",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 67,
+    "total_products": 30,
+    "department": "Salud y Medicamentos",
+    "category_name": "Vitaminas y Productos Naturales",
+    "subcategory_name": "Suplemento Calcio",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 68,
+    "total_products": 73,
+    "department": "Salud y Medicamentos",
+    "category_name": "Vitaminas y Productos Naturales",
+    "subcategory_name": "Multivitamínicos ",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 69,
+    "total_products": 225,
+    "department": "Salud y Medicamentos",
+    "category_name": "Nutrición y Vida Saludable",
+    "subcategory_name": "Productos Alimenticios",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 70,
+    "total_products": 174,
+    "department": "Salud y Medicamentos",
+    "category_name": "Nutrición y Vida Saludable",
+    "subcategory_name": "Productos Dieteticos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 71,
+    "total_products": 405,
+    "department": "Salud y Medicamentos",
+    "category_name": "Nutrición y Vida Saludable",
+    "subcategory_name": "Regimenes Especiales",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 72,
+    "total_products": 546,
+    "department": "Salud y Medicamentos",
+    "category_name": "Botiquín y Primeros Auxilios",
+    "subcategory_name": "Cuidados Primarios",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 73,
+    "total_products": 559,
+    "department": "Salud y Medicamentos",
+    "category_name": "Botiquín y Primeros Auxilios",
+    "subcategory_name": "Soporte Terapeutico",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 74,
+    "total_products": 131,
+    "department": "Salud y Medicamentos",
+    "category_name": "Dermatológicos",
+    "subcategory_name": "Antimicótico",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 75,
+    "total_products": 16,
+    "department": "Salud y Medicamentos",
+    "category_name": "Dermatológicos",
+    "subcategory_name": "Antipruriginoso",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 76,
+    "total_products": 45,
+    "department": "Salud y Medicamentos",
+    "category_name": "Dermatológicos",
+    "subcategory_name": "Cicatrices y Heridas",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 77,
+    "total_products": 17,
+    "department": "Salud y Medicamentos",
+    "category_name": "Dermatológicos",
+    "subcategory_name": "Protector Dermico",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 78,
+    "total_products": 85,
+    "department": "Salud y Medicamentos",
+    "category_name": "Cuidado De Los Pies",
+    "subcategory_name": "Plantillas, Apositos, Accesorios",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 79,
+    "total_products": 48,
+    "department": "Salud y Medicamentos",
+    "category_name": "Cuidado De Los Pies",
+    "subcategory_name": "Refrescantes y Antimicótico",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 80,
+    "total_products": 125,
+    "department": "Salud y Medicamentos",
+    "category_name": "Incontinencia",
+    "subcategory_name": "Pañales Incontinencia",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 81,
+    "total_products": 61,
+    "department": "Salud y Medicamentos",
+    "category_name": "Rehabilitación y Equipos Médicos",
+    "subcategory_name": "Cuidado Especial Herida",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 82,
+    "total_products": 469,
+    "department": "Salud y Medicamentos",
+    "category_name": "Rehabilitación y Equipos Médicos",
+    "subcategory_name": "Material Descartable",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 83,
+    "total_products": 157,
+    "department": "Salud y Medicamentos",
+    "category_name": "Rehabilitación y Equipos Médicos",
+    "subcategory_name": "Medicion",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 84,
+    "total_products": 36,
+    "department": "Salud y Medicamentos",
+    "category_name": "Cuidado De La Vista",
+    "subcategory_name": "Productos Para Lentes De Contacto",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 85,
+    "total_products": 638,
+    "department": "Salud y Medicamentos",
+    "category_name": "Cuidado De La Vista",
+    "subcategory_name": "Lentes De Lectura",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 86,
+    "total_products": 918,
+    "department": "Belleza",
+    "category_name": "Cosméticos",
+    "subcategory_name": "Cosmeticos Accesorios",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 87,
+    "total_products": 1187,
+    "department": "Belleza",
+    "category_name": "Cosméticos",
+    "subcategory_name": "Labios",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 88,
+    "total_products": 1056,
+    "department": "Belleza",
+    "category_name": "Cosméticos",
+    "subcategory_name": "Ojos",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 89,
+    "total_products": 1554,
+    "department": "Belleza",
+    "category_name": "Cosméticos",
+    "subcategory_name": "Rostro y Cuerpo",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 90,
+    "total_products": 1599,
+    "department": "Belleza",
+    "category_name": "Cosméticos",
+    "subcategory_name": "Uñas",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 92,
+    "total_products": 184,
+    "department": "Belleza",
+    "category_name": "Fragancias",
+    "subcategory_name": "Fragancias",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 93,
+    "total_products": 225,
+    "department": "Belleza",
+    "category_name": "Mercancia General",
+    "subcategory_name": "Bisuteria",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 94,
+    "total_products": 145,
+    "department": "Cuidado Personal",
+    "category_name": "Afeitado",
+    "subcategory_name": "Afeitadoras",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 95,
+    "total_products": 74,
+    "department": "Cuidado Personal",
+    "category_name": "Afeitado",
+    "subcategory_name": "Depilacion",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 96,
+    "total_products": 66,
+    "department": "Cuidado Personal",
+    "category_name": "Afeitado",
+    "subcategory_name": "Pre-Postafeitado",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 97,
+    "total_products": 58,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado Bucal",
+    "subcategory_name": "Bucal Especial",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 98,
+    "total_products": 135,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado Bucal",
+    "subcategory_name": "Cepillos Dentales",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 99,
+    "total_products": 106,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado Bucal",
+    "subcategory_name": "Cremas Dentales",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 100,
+    "total_products": 92,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado Bucal",
+    "subcategory_name": "Enjuagues, Refrescantes Bucales",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 101,
+    "total_products": 62,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado De La Piel",
+    "subcategory_name": "Acne",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 102,
+    "total_products": 839,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado De La Piel",
+    "subcategory_name": "Locion Corporal",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 103,
+    "total_products": 958,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado De La Piel",
+    "subcategory_name": "Cuidado Facial",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 104,
+    "total_products": 349,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado De La Piel",
+    "subcategory_name": "Cuidado Solar",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 105,
+    "total_products": 476,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado Del Cabello",
+    "subcategory_name": "Champu",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 106,
+    "total_products": 243,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado Del Cabello",
+    "subcategory_name": "Acondicionador",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 107,
+    "total_products": 526,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado Del Cabello",
+    "subcategory_name": "Tratamiento Para El Cabello",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 108,
+    "total_products": 261,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado Del Cabello",
+    "subcategory_name": "Fijacion Peinado",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 109,
+    "total_products": 941,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado Del Cabello",
+    "subcategory_name": "Coloracion",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 110,
+    "total_products": 1002,
+    "department": "Cuidado Personal",
+    "category_name": "Cuidado Del Cabello",
+    "subcategory_name": "Accesorios Cuidado Del Cabello",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 111,
+    "total_products": 84,
+    "department": "Cuidado Personal",
+    "category_name": "Higiene Personal",
+    "subcategory_name": "Accesorios De Higiene",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 112,
+    "total_products": 299,
+    "department": "Cuidado Personal",
+    "category_name": "Higiene Personal",
+    "subcategory_name": "Desodorantes",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 113,
+    "total_products": 449,
+    "department": "Cuidado Personal",
+    "category_name": "Higiene Personal",
+    "subcategory_name": "Jabones",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 114,
+    "total_products": 17,
+    "department": "Cuidado Personal",
+    "category_name": "Higiene Personal",
+    "subcategory_name": "Talcos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 115,
+    "total_products": 16,
+    "department": "Cuidado Personal",
+    "category_name": "Preservativos",
+    "subcategory_name": "Lubricantes",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 116,
+    "total_products": 63,
+    "department": "Cuidado Personal",
+    "category_name": "Preservativos",
+    "subcategory_name": "Preservativos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 117,
+    "total_products": 87,
+    "department": "Cuidado Personal",
+    "category_name": "Proteccion Femenina",
+    "subcategory_name": "Higiene Intima",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 118,
+    "total_products": 111,
+    "department": "Cuidado Personal",
+    "category_name": "Proteccion Femenina",
+    "subcategory_name": "Protectores Diarios",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 119,
+    "total_products": 91,
+    "department": "Cuidado Personal",
+    "category_name": "Proteccion Femenina",
+    "subcategory_name": "Toallas Sanitarias",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 120,
+    "total_products": 91,
+    "department": "Bebé",
+    "category_name": "Bebe Alimentos",
+    "subcategory_name": "Formulas y Leches Infantiles",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 121,
+    "total_products": 152,
+    "department": "Bebé",
+    "category_name": "Bebe Alimentos",
+    "subcategory_name": "Jugos, Compotas, Cereales, Galletas",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 122,
+    "total_products": 479,
+    "department": "Bebé",
+    "category_name": "Higiene Del Bebé",
+    "subcategory_name": "Bebe Accesorios",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 123,
+    "total_products": 641,
+    "department": "Bebé",
+    "category_name": "Higiene Del Bebé",
+    "subcategory_name": "Bebe Cuidado Personal",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 124,
+    "total_products": 145,
+    "department": "Bebé",
+    "category_name": "Higiene Del Bebé",
+    "subcategory_name": "Pañales",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 125,
+    "total_products": 470,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Alimentos",
+    "subcategory_name": "Alimentos Basicos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 126,
+    "total_products": 120,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Alimentos",
+    "subcategory_name": "Café, Te, Infusiones",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 127,
+    "total_products": 186,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Alimentos",
+    "subcategory_name": "Cereales",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 128,
+    "total_products": 254,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Alimentos",
+    "subcategory_name": "Charcuteria",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 129,
+    "total_products": 97,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Alimentos",
+    "subcategory_name": "Enlatados ",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 130,
+    "total_products": 234,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Alimentos",
+    "subcategory_name": "Helados ",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 131,
+    "total_products": 38,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Alimentos",
+    "subcategory_name": "Postres",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 132,
+    "total_products": 197,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Alimentos",
+    "subcategory_name": "Sopas, Salsas, Aderezos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 133,
+    "total_products": 379,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Alimentos",
+    "subcategory_name": "Yogurt",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 134,
+    "total_products": 345,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Bebidas",
+    "subcategory_name": "Bebidas Liquidas",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 135,
+    "total_products": 93,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Bebidas",
+    "subcategory_name": "Bebidas En Polvo",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 136,
+    "total_products": 116,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Bebidas",
+    "subcategory_name": "Gaseosas",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 137,
+    "total_products": 33,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Bebidas",
+    "subcategory_name": "Energizantes, Hidratante",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 138,
+    "total_products": 107,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Bebidas",
+    "subcategory_name": "Lacteos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 139,
+    "total_products": 335,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Dulces y Snacks",
+    "subcategory_name": "Chicles, Caramelos, Chupetas",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 140,
+    "total_products": 1290,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Dulces y Snacks",
+    "subcategory_name": "Chocolates, Tortas, Galletas",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 141,
+    "total_products": 429,
+    "department": "Alimentos y Bebidas",
+    "category_name": "Dulces y Snacks",
+    "subcategory_name": "Snacks",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 142,
+    "total_products": 561,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Decoracion Util Hogar",
+    "subcategory_name": "Cocina, Picnic",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 143,
+    "total_products": 632,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Decoracion Util Hogar",
+    "subcategory_name": "Decoración",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 144,
+    "total_products": 246,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Decoracion Util Hogar",
+    "subcategory_name": "Ferreteria ",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 145,
+    "total_products": 316,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Decoracion Util Hogar",
+    "subcategory_name": "Mascotas",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 146,
+    "total_products": 170,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Higiene Del Hogar",
+    "subcategory_name": "Detergente, Jabon",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 147,
+    "total_products": 587,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Higiene Del Hogar",
+    "subcategory_name": "Limpieza",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 148,
+    "total_products": 111,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Higiene Del Hogar",
+    "subcategory_name": "Papeles, Servilletas",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 149,
+    "total_products": 86,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Tecnologia",
+    "subcategory_name": "Baterias",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 150,
+    "total_products": 127,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Tecnologia",
+    "subcategory_name": "Electronicos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 151,
+    "total_products": 10,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Fotografía",
+    "subcategory_name": "Fotografia Accesorio",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 152,
+    "total_products": 35,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Librería",
+    "subcategory_name": "Medios Impresos",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 153,
+    "total_products": 686,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Librería",
+    "subcategory_name": "Oficina, Escolares",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 154,
+    "total_products": 69,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Librería",
+    "subcategory_name": "Papeles, Tarjetas",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 157,
+    "total_products": 361,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Textiles, Accesorios",
+    "subcategory_name": "Textiles",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 158,
+    "total_products": 505,
+    "department": "Hogar Mascota y Otros",
+    "category_name": "Textiles, Accesorios",
+    "subcategory_name": "Diversion, Entretenimiento",
+    "is_safe_for_algolia": true
+  },
+  {
+    "category_id": 160,
+    "total_products": 4733,
+    "department": "Salud y Medicamentos",
+    "category_name": "Medicamentos",
+    "subcategory_name": "Medicamentos",
+    "is_safe_for_algolia": false
+  },
+  {
+    "category_id": 161,
+    "total_products": 330,
+    "department": "Salud y Medicamentos",
+    "category_name": "Formulas Magistrales",
+    "subcategory_name": "Formulas Magistrales",
+    "is_safe_for_algolia": true
+  }
+]

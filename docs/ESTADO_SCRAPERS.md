@@ -1,5 +1,11 @@
 # Estado de los scrapers — 23/11/2026
 
+## Farmatodo incorporado el 28/11/2026
+
+Integrado a `--store farmatodo`, `--all` y `--resume`. Su JSON nativo se publica en `zz-finales/farmatodo/farmatodo_multicity.json` tras validar cobertura regional y checkpoints. El catálogo local recibido contiene 7.828 productos únicos y 320.836 registros regionales en 56 ciudades. Esta comprobación no revalida precios en la web ni acredita por sí sola todas las categorías del sitio. Las notas y los maestros se versionan; credenciales, EAN, checkpoints y resultados voluminosos se conservan locales. Ver [notas completas](../farmatodo/farmatodo-notes.md).
+
+Los diagnósticos de las demás tiendas que siguen a continuación corresponden al 23/11; no se repitieron el 28/11.
+
 ## Acceso comprobado hoy
 
 Se hicieron peticiones públicas desde esta máquina. Para Dataprecio se comprobó además la carga con Chromium sin interfaz y sus respuestas de red. Un bloqueo desde esta conexión no demuestra que el sitio falle para todos los visitantes. No se ejecutaron corridas completas de todas las tiendas ni se volvieron a validar todos sus precios.

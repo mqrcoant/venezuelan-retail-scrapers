@@ -1,9 +1,11 @@
-# Estado breve — 23/11/2026
+# Estado breve — 28/11/2026
+
+- Farmatodo incorporado a `--store farmatodo`, `--all` y `--resume`. Publica JSON nativo en `zz-finales/farmatodo/`, conserva cachés maestros/EAN y evita marcar ciudades completas tras errores de red o paginación. Catálogo local recibido: 7.828 productos, 56 ciudades y 320.836 registros regionales; no es una nueva auditoría web de precios. Pasaron 36 pruebas. [Notas de Farmatodo](farmatodo/farmatodo-notes.md).
 
 - Los renombrados de tiendas y el traslado a `zz-finales/` quedaron versionados. Se corrigieron los exportadores que todavía escribían en `finales/`. Los históricos siguen disponibles en Git; el respaldo primitivo local está en `../sandbox/respaldo-scripts-primitivo.zip`.
 - Plan Suárez está integrado con `python pipeline.py --store plansuarez --timeout 14400`. Publica `zz-finales/plansuarez/catalogo_plansuarez.xlsx` únicamente tras completar categorías y fichas, comprobar precios en Bs y deduplicar por `product_id`. Conserva los EAN como texto y los catálogos anteriores cuando hay errores.
 - Pasaron 17 pruebas de integración y controles de publicación sobre una copia aislada del contenido preparado para commit. También se verificaron sintaxis, rutas y el ZIP de 12 tiendas / 18 Excel previamente aprobados.
-- En vivo: Badan, BodegaBE, Licores y Plaza devolvieron 403; Farmago devolvió 522. Dataprecio carga la interfaz, pero sus API de productos devuelven 403 y no aparecen tarjetas. Plan Suárez entrega una verificación de acceso sin categorías; su corrida falló sin publicar archivos.
+- En vivo (23/11): Badan, BodegaBE, Licores y Plaza devolvieron 403; Farmago devolvió 522. Dataprecio carga la interfaz, pero sus API de productos devuelven 403 y no aparecen tarjetas. Plan Suárez entrega una verificación de acceso sin categorías; su corrida falló sin publicar archivos.
 - Farmatención sigue con problemas de asociación producto/precio y una extracción local detenida en 38 nombres. Farma Actual necesita comparación de listado/ficha en la misma ventana de tiempo antes de aprobar precios. Tantovital sigue excluida.
 - Se conservaron los catálogos aprobados de Locatel y SaaS del 14/11 y la corrida completa de TuCentral del 15/11 (18 sedes, 6.835 filas consolidadas, 71.764 por sede). Las aprobaciones anteriores no implican una comprobación de todos sus precios hoy.
 - Fuera de los commits: cambios de backoffice, imágenes y CSV nuevo de Emporium, sincronización experimental de Farmatención, integración con Thorium y CSV temporal de Plaza, cambios de Tantovital y extracción de imágenes de TuCentral. También quedan locales los entornos, credenciales, bases de datos, logs, ZIP generados, configuración del editor y el Excel de referencia de Plan Suárez.

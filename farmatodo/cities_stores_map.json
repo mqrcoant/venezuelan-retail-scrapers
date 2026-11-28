@@ -1,0 +1,492 @@
+{
+  "ANA": {
+    "city_id": "ANA",
+    "city_name": "Anaco",
+    "default_store_id": 426,
+    "nearby_stores": [
+      426,
+      420
+    ]
+  },
+  "ARA": {
+    "city_id": "ARA",
+    "city_name": "Araure",
+    "default_store_id": 689,
+    "nearby_stores": [
+      689,
+      690
+    ]
+  },
+  "BRC": {
+    "city_id": "BRC",
+    "city_name": "BARCELONA",
+    "default_store_id": 400,
+    "nearby_stores": [
+      400,
+      401
+    ]
+  },
+  "BAR": {
+    "city_id": "BAR",
+    "city_name": "Barinas",
+    "default_store_id": 550,
+    "nearby_stores": [
+      550,
+      551
+    ]
+  },
+  "BQTO": {
+    "city_id": "BQTO",
+    "city_name": "Barquisimeto",
+    "default_store_id": 309,
+    "nearby_stores": [
+      309,
+      323,
+      307
+    ]
+  },
+  "CBMA": {
+    "city_id": "CBMA",
+    "city_name": "Cabimas",
+    "default_store_id": 675,
+    "nearby_stores": [
+      675
+    ]
+  },
+  "CABU": {
+    "city_id": "CABU",
+    "city_name": "Cabudare",
+    "default_store_id": 303,
+    "nearby_stores": [
+      303,
+      321
+    ]
+  },
+  "CAL": {
+    "city_id": "CAL",
+    "city_name": "Calabozo",
+    "default_store_id": 505,
+    "nearby_stores": [
+      505
+    ]
+  },
+  "CDA": {
+    "city_id": "CDA",
+    "city_name": "Caraballeda",
+    "default_store_id": 205,
+    "nearby_stores": [
+      205,
+      206
+    ]
+  },
+  "CCS": {
+    "city_id": "CCS",
+    "city_name": "Caracas",
+    "default_store_id": 146,
+    "nearby_stores": [
+      146,
+      124,
+      125,
+      147,
+      142,
+      145,
+      140,
+      189,
+      118
+    ]
+  },
+  "CAR": {
+    "city_id": "CAR",
+    "city_name": "Carora",
+    "default_store_id": 304,
+    "nearby_stores": [
+      304
+    ]
+  },
+  "CRNO": {
+    "city_id": "CRNO",
+    "city_name": "Carupano",
+    "default_store_id": 440,
+    "nearby_stores": [
+      440
+    ]
+  },
+  "CMAR": {
+    "city_id": "CMAR",
+    "city_name": "Catia La Mar",
+    "default_store_id": 161,
+    "nearby_stores": [
+      161,
+      207,
+      204
+    ]
+  },
+  "CHAR": {
+    "city_id": "CHAR",
+    "city_name": "Charallave",
+    "default_store_id": 210,
+    "nearby_stores": [
+      210
+    ]
+  },
+  "CBOL": {
+    "city_id": "CBOL",
+    "city_name": "Ciudad Bolivar",
+    "default_store_id": 703,
+    "nearby_stores": [
+      703,
+      706
+    ]
+  },
+  "CDOJ": {
+    "city_id": "CDOJ",
+    "city_name": "Ciudad Ojeda",
+    "default_store_id": 670,
+    "nearby_stores": [
+      670
+    ]
+  },
+  "COR": {
+    "city_id": "COR",
+    "city_name": "Coro",
+    "default_store_id": 680,
+    "nearby_stores": [
+      680
+    ]
+  },
+  "CUA": {
+    "city_id": "CUA",
+    "city_name": "Cua",
+    "default_store_id": 211,
+    "nearby_stores": [
+      211
+    ]
+  },
+  "CMNA": {
+    "city_id": "CMNA",
+    "city_name": "Cumana",
+    "default_store_id": 425,
+    "nearby_stores": [
+      425
+    ]
+  },
+  "TIG": {
+    "city_id": "TIG",
+    "city_name": "El Tigre",
+    "default_store_id": 422,
+    "nearby_stores": [
+      422
+    ]
+  },
+  "EVGA": {
+    "city_id": "EVGA",
+    "city_name": "El Vigia",
+    "default_store_id": 603,
+    "nearby_stores": [
+      603
+    ]
+  },
+  "GUAC": {
+    "city_id": "GUAC",
+    "city_name": "Guacara",
+    "default_store_id": 298,
+    "nearby_stores": [
+      298
+    ]
+  },
+  "GNRE": {
+    "city_id": "GNRE",
+    "city_name": "Guanare",
+    "default_store_id": 510,
+    "nearby_stores": [
+      510,
+      694
+    ]
+  },
+  "GRNA": {
+    "city_id": "GRNA",
+    "city_name": "Guarenas",
+    "default_store_id": 199,
+    "nearby_stores": [
+      199,
+      187
+    ]
+  },
+  "GUAT": {
+    "city_id": "GUAT",
+    "city_name": "Guatire",
+    "default_store_id": 187,
+    "nearby_stores": [
+      187,
+      199,
+      198
+    ]
+  },
+  "HIG": {
+    "city_id": "HIG",
+    "city_name": "Higuerote",
+    "default_store_id": 180,
+    "nearby_stores": [
+      180
+    ]
+  },
+  "ASU": {
+    "city_id": "ASU",
+    "city_name": "La Asuncion",
+    "default_store_id": 484,
+    "nearby_stores": [
+      484
+    ]
+  },
+  "LVIC": {
+    "city_id": "LVIC",
+    "city_name": "La Victoria",
+    "default_store_id": 296,
+    "nearby_stores": [
+      296
+    ]
+  },
+  "LEC": {
+    "city_id": "LEC",
+    "city_name": "Lecherias",
+    "default_store_id": 414,
+    "nearby_stores": [
+      414,
+      416
+    ]
+  },
+  "LTQU": {
+    "city_id": "LTQU",
+    "city_name": "Los Teques",
+    "default_store_id": 171,
+    "nearby_stores": [
+      171
+    ]
+  },
+  "MAIQ": {
+    "city_id": "MAIQ",
+    "city_name": "Maiquetia",
+    "default_store_id": 208,
+    "nearby_stores": [
+      208
+    ]
+  },
+  "MCBO": {
+    "city_id": "MCBO",
+    "city_name": "Maracaibo",
+    "default_store_id": 604,
+    "nearby_stores": [
+      604
+    ]
+  },
+  "MRCY": {
+    "city_id": "MRCY",
+    "city_name": "Maracay",
+    "default_store_id": 267,
+    "nearby_stores": [
+      267,
+      269,
+      271
+    ]
+  },
+  "MAT": {
+    "city_id": "MAT",
+    "city_name": "Maturin",
+    "default_store_id": 424,
+    "nearby_stores": [
+      424,
+      415
+    ]
+  },
+  "MER": {
+    "city_id": "MER",
+    "city_name": "Merida",
+    "default_store_id": 318,
+    "nearby_stores": [
+      318
+    ]
+  },
+  "PTC": {
+    "city_id": "PTC",
+    "city_name": "PUERTO CABELLO",
+    "default_store_id": 297,
+    "nearby_stores": [
+      297
+    ]
+  },
+  "PAM": {
+    "city_id": "PAM",
+    "city_name": "Pampatar",
+    "default_store_id": 481,
+    "nearby_stores": [
+      481,
+      483,
+      480
+    ]
+  },
+  "POR": {
+    "city_id": "POR",
+    "city_name": "Porlamar",
+    "default_store_id": 480,
+    "nearby_stores": [
+      480,
+      481,
+      482
+    ]
+  },
+  "PTLC": {
+    "city_id": "PTLC",
+    "city_name": "Puerto La Cruz",
+    "default_store_id": 427,
+    "nearby_stores": [
+      427,
+      412,
+      410
+    ]
+  },
+  "PTO": {
+    "city_id": "PTO",
+    "city_name": "Puerto Ordaz",
+    "default_store_id": 701,
+    "nearby_stores": [
+      701,
+      699,
+      698,
+      697
+    ]
+  },
+  "PDM": {
+    "city_id": "PDM",
+    "city_name": "Punta De Mata",
+    "default_store_id": 421,
+    "nearby_stores": [
+      421
+    ]
+  },
+  "PTJO": {
+    "city_id": "PTJO",
+    "city_name": "Punto Fijo",
+    "default_store_id": 683,
+    "nearby_stores": [
+      683,
+      681
+    ]
+  },
+  "SFA": {
+    "city_id": "SFA",
+    "city_name": "SAN FERNANDO DE APURE",
+    "default_store_id": 511,
+    "nearby_stores": [
+      511
+    ]
+  },
+  "SALA": {
+    "city_id": "SALA",
+    "city_name": "San Antonio de los Altos",
+    "default_store_id": 170,
+    "nearby_stores": [
+      170
+    ]
+  },
+  "SAC": {
+    "city_id": "SAC",
+    "city_name": "San Carlos",
+    "default_store_id": 520,
+    "nearby_stores": [
+      520
+    ]
+  },
+  "SNCR": {
+    "city_id": "SNCR",
+    "city_name": "San Cristobal",
+    "default_store_id": 595,
+    "nearby_stores": [
+      595,
+      593,
+      599
+    ]
+  },
+  "SFEL": {
+    "city_id": "SFEL",
+    "city_name": "San Felipe",
+    "default_store_id": 500,
+    "nearby_stores": [
+      500,
+      591,
+      501
+    ]
+  },
+  "SJDLM": {
+    "city_id": "SJDLM",
+    "city_name": "Guarico",
+    "default_store_id": 504,
+    "nearby_stores": [
+      504
+    ]
+  },
+  "SBRA": {
+    "city_id": "SBRA",
+    "city_name": "Santa Barbara",
+    "default_store_id": 606,
+    "nearby_stores": [
+      606
+    ]
+  },
+  "TQLLO": {
+    "city_id": "TQLLO",
+    "city_name": "Cojedes",
+    "default_store_id": 521,
+    "nearby_stores": [
+      521
+    ]
+  },
+  "TCCS": {
+    "city_id": "TCCS",
+    "city_name": "Tucacas",
+    "default_store_id": 682,
+    "nearby_stores": [
+      682
+    ]
+  },
+  "TUR": {
+    "city_id": "TUR",
+    "city_name": "Turmero",
+    "default_store_id": 272,
+    "nearby_stores": [
+      272
+    ]
+  },
+  "UPA": {
+    "city_id": "UPA",
+    "city_name": "Upata",
+    "default_store_id": 704,
+    "nearby_stores": [
+      704
+    ]
+  },
+  "VAL": {
+    "city_id": "VAL",
+    "city_name": "Valencia",
+    "default_store_id": 288,
+    "nearby_stores": [
+      288
+    ]
+  },
+  "VLRA": {
+    "city_id": "VLRA",
+    "city_name": "Valera",
+    "default_store_id": 601,
+    "nearby_stores": [
+      601,
+      600
+    ]
+  },
+  "VDLP": {
+    "city_id": "VDLP",
+    "city_name": "Valle De La Pascua",
+    "default_store_id": 507,
+    "nearby_stores": [
+      507
+    ]
+  }
+}
