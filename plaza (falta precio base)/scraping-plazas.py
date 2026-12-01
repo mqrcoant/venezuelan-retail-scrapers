@@ -1,9 +1,85 @@
 import requests
 from bs4 import BeautifulSoup
 import csv
+import json
 import time
+from urllib.parse import urlparse
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+from playwright.sync_api import sync_playwright
+
+
+class PlazaAccesoBloqueado(RuntimeError):
+    """La protección del sitio impide llegar al formulario de acceso."""
+
+
+class RespuestaNavegador:
+    def __init__(self, status_code, text, url):
+        self.status_code = status_code
+        self.text = text
+        self.url = url
+
+    def json(self):
+        return json.loads(self.text)
+
+
+class SesionNavegador:
+    """Navega con un Chrome/Edge ya abierto por el usuario mediante CDP local."""
+
+    def __init__(self, page):
+        self.page = page
+
+    def _respuesta(self, estado):
+        for _ in range(90):
+            if 'Just a moment' not in self.page.title() and 'Un momento' not in self.page.title():
+                break
+            print('  Esperando verificación manual en el navegador...', flush=True)
+            time.sleep(2)
+        titulo = self.page.title()
+        if 'Just a moment' in titulo or 'Un momento' in titulo:
+            raise PlazaAccesoBloqueado(f'La verificación del navegador no terminó en {self.page.url}')
+        return RespuestaNavegador(200 if estado == 403 else estado,
+                                 self.page.content(), self.page.url)
+
+    def _fetch(self, url, method, data=None, headers=None, timeout=15):
+        resultado = self.page.evaluate("""async ({url, method, data, headers, timeout}) => {
+            const control = new AbortController();
+            const reloj = setTimeout(() => control.abort(), timeout * 1000);
+            try {
+                const cabeceras = new Headers(headers || {});
+                let cuerpo;
+                if (method === 'POST') {
+                    cabeceras.set('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
+                    cuerpo = new URLSearchParams(data).toString();
+                }
+                const respuesta = await fetch(url, {
+                    method, headers: cabeceras, body: cuerpo,
+                    credentials: 'include', signal: control.signal
+                });
+                return {status: respuesta.status, text: await respuesta.text(), url: respuesta.url};
+            } finally { clearTimeout(reloj); }
+        }""", {'url': url, 'method': method, 'data': data,
+                 'headers': headers, 'timeout': timeout})
+        if resultado['status'] == 403 and 'Just a moment' in resultado['text']:
+            raise PlazaAccesoBloqueado(f'Plaza bloqueó la petición del carrito en {url}')
+        return RespuestaNavegador(resultado['status'], resultado['text'], resultado['url'])
+
+    def get(self, url, headers=None, timeout=15):
+        if headers:
+            return self._fetch(url, 'GET', headers=headers, timeout=timeout)
+        respuesta = self.page.goto(url, wait_until='domcontentloaded', timeout=timeout * 1000)
+        return self._respuesta(respuesta.status if respuesta else 0)
+
+    def post(self, url, data, headers=None, timeout=15):
+        if 'customer/account/loginPost/' not in url:
+            return self._fetch(url, 'POST', data=data, headers=headers, timeout=timeout)
+        formulario = self.page.locator('form').filter(
+            has=self.page.locator('input[name="login[username]"]')).first
+        formulario.locator('input[name="login[username]"]').fill(data['login[username]'])
+        formulario.locator('input[name="login[password]"]').fill(data['login[password]'])
+        with self.page.expect_navigation(wait_until='domcontentloaded', timeout=timeout * 1000) as navegacion:
+            formulario.locator('button[type="submit"], input[type="submit"]').first.click()
+        return self._respuesta(navegacion.value.status if navegacion.value else 0)
 
 SEDES_DISPONIBLES = [
     "https://higuerote.elplazas.com/",
@@ -47,11 +123,20 @@ def iniciar_sesion_magento(url_base, email, password, session):
     
     try:
         respuesta_get = session.get(url_login_get, timeout=15)
+        if ('customer/account/' in respuesta_get.url and
+                'customer/account/login' not in respuesta_get.url and respuesta_get.status_code == 200):
+            print('  [+] Sesión ya iniciada en el navegador')
+            return True
+        if respuesta_get.status_code == 403 and 'Just a moment' in respuesta_get.text:
+            raise PlazaAccesoBloqueado(f'Plaza devolvió HTTP 403 (verificación JavaScript) en {url_login_get}')
+        if respuesta_get.status_code != 200:
+            print(f'  [!] Login devolvió HTTP {respuesta_get.status_code} en {url_login_get}')
+            return False
         soup = BeautifulSoup(respuesta_get.text, 'html.parser')
         
         input_form_key = soup.select_one('input[name="form_key"]')
         if not input_form_key:
-            print("  [!] No se pudo encontrar el form_key para el login.")
+            print(f'  [!] La página de login respondió 200, pero no contiene form_key: {respuesta_get.url}')
             return False
             
         form_key = input_form_key['value']
@@ -64,14 +149,21 @@ def iniciar_sesion_magento(url_base, email, password, session):
         }
         
         respuesta_post = session.post(url_login_post, data=payload_login, timeout=15)
+        if respuesta_post.status_code == 403 and 'Just a moment' in respuesta_post.text:
+            raise PlazaAccesoBloqueado(f'Plaza devolvió HTTP 403 tras el login en {url_login_post}')
+        if respuesta_post.status_code != 200:
+            print(f'  [!] El login devolvió HTTP {respuesta_post.status_code}')
+            return False
         
-        if "customer/account" in respuesta_post.url or "Olvido su contraseña" not in respuesta_post.text:
+        if 'customer/account/' in respuesta_post.url and 'customer/account/login' not in respuesta_post.url:
             print("  [+] ¡Sesión iniciada correctamente!")
             return True
         else:
             print("  [-] Fallo el inicio de sesión. Verifica credenciales.")
             return False
             
+    except PlazaAccesoBloqueado:
+        raise
     except Exception as e:
         print(f"  [!] Error durante el login: {e}")
         return False
@@ -118,6 +210,8 @@ def scrapear_categoria(url_base, nombre_categoria, nombre_sede, productos_dict, 
         
         try:
             respuesta = session.get(url_paginada, timeout=15)
+        except PlazaAccesoBloqueado:
+            raise
         except Exception as e:
             print(f"  [!] Error de conexión en la página {pagina_actual}: {e}")
             break
@@ -210,6 +304,8 @@ def scrapear_categoria(url_base, nombre_categoria, nombre_sede, productos_dict, 
                                         session.post(url_delete, data=payload_delete, headers=headers_ajax, timeout=10)
                                     break
                                     
+                    except PlazaAccesoBloqueado:
+                        raise
                     except Exception as e:
                         print(f"    [!] Error al obtener precio sin IVA para {sku}: {e}")
 
@@ -254,19 +350,37 @@ def guardar_csv_maestro(productos_dict, nombre_archivo="maestro_elplazas.csv", s
         print(f"\n¡Se guardaron {len(productos_dict)} productos únicos en el archivo: {nombre_archivo}!")
 
 if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from local_env import cargar_credenciales_plaza
+    cargar_credenciales_plaza()
     print("=== INICIANDO EXTRACCIÓN MASIVA EN TIEMPO REAL (18 SEDES) ===")
     
     ARCHIVO_MAESTRO = "maestro_elplazas.csv"
+    ARCHIVO_TRABAJO = "maestro_elplazas.tmp.csv"
     import os
     MI_EMAIL = os.environ.get("PLAZA_EMAIL")
     MI_PASSWORD = os.environ.get("PLAZA_PASSWORD")
     if not MI_EMAIL or not MI_PASSWORD:
         raise SystemExit("Faltan PLAZA_EMAIL y PLAZA_PASSWORD; no se inicia el scraping")
     
-    sesion_global = configurar_sesion_robusta()
+    playwright = browser = browser_page = None
+    url_cdp = os.environ.get('PLAZA_CDP_URL')
+    if url_cdp:
+        if urlparse(url_cdp).hostname not in ('127.0.0.1', 'localhost'):
+            raise RuntimeError('PLAZA_CDP_URL debe apuntar a localhost')
+        playwright = sync_playwright().start()
+        browser = playwright.chromium.connect_over_cdp(url_cdp)
+        if not browser.contexts:
+            raise RuntimeError('El navegador CDP no tiene un contexto abierto')
+        browser_page = browser.contexts[0].new_page()
+        sesion_global = SesionNavegador(browser_page)
+    else:
+        sesion_global = configurar_sesion_robusta()
     productos_dict = {}
     
-    guardar_csv_maestro(productos_dict, ARCHIVO_MAESTRO, silencioso=True)
+    alguna_sede_autenticada = False
     
     for url_sede in SEDES_DISPONIBLES:
         nombre_sede = url_sede.split('//')[1].split('.')[0]
@@ -275,6 +389,9 @@ if __name__ == "__main__":
         if not iniciar_sesion_magento(url_sede, MI_EMAIL, MI_PASSWORD, sesion_global):
             print("Saltando sede por fallo de autenticación...")
             continue
+        if not alguna_sede_autenticada:
+            guardar_csv_maestro(productos_dict, ARCHIVO_TRABAJO, silencioso=True)
+            alguna_sede_autenticada = True
         
         lista_categorias = obtener_categorias(url_sede, sesion_global)
         if not lista_categorias:
@@ -283,6 +400,13 @@ if __name__ == "__main__":
         print(f"Se encontraron {len(lista_categorias)} categorías en plazas {nombre_sede}.\n")
         
         for cat in lista_categorias:
-            scrapear_categoria(cat['url'], cat['nombre'], nombre_sede, productos_dict, sesion_global, ARCHIVO_MAESTRO)
+            scrapear_categoria(cat['url'], cat['nombre'], nombre_sede, productos_dict, sesion_global, ARCHIVO_TRABAJO)
             
-    guardar_csv_maestro(productos_dict, ARCHIVO_MAESTRO, silencioso=False)
+    if not alguna_sede_autenticada:
+        raise RuntimeError('Ninguna sede permitió iniciar sesión; se conserva el CSV anterior')
+    guardar_csv_maestro(productos_dict, ARCHIVO_TRABAJO, silencioso=False)
+    Path(ARCHIVO_TRABAJO).replace(ARCHIVO_MAESTRO)
+    if browser_page:
+        browser_page.close()
+    if playwright:
+        playwright.stop()

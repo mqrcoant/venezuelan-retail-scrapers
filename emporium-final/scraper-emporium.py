@@ -7,6 +7,7 @@ import os
 import re
 import time
 from pathlib import Path
+from urllib.parse import urljoin
 
 CHECKPOINT = Path(__file__).resolve().parent.parent / 'logs' / 'emporium_checkpoint.json'
 CSV_PATH = Path(__file__).resolve().parent / 'catalogo_emporium.csv'
@@ -54,11 +55,24 @@ CATEGORIAS = {
     "14AUTO": "AUTOMOTRIZ MOTOS"
 }
 
+
+def imagen_producto(soup):
+    """Devuelve la imagen del producto, evitando imágenes vacías de carga diferida."""
+    candidatos = soup.select('img')
+    for img in candidatos:
+        for atributo in ('data-src', 'data-original', 'data-lazy-src', 'src'):
+            valor = img.get(atributo, '').strip()
+            if valor and not valor.startswith(('data:', 'javascript:')):
+                return urljoin(BASE_URL, valor)
+    return ''
+
 def extraer_detalle_producto(producto):
     """Worker para multithreading: Visita la URL de detalle usando la sesión global."""
     url_detalle = f"{BASE_URL}/Product.php?code={producto['codigo_interno']}"
-    if producto['codigo_interno'] in barcodes_cache:
-        producto['barcode'] = barcodes_cache[producto['codigo_interno']]
+    codigo_guardado = barcodes_cache.get(producto['codigo_interno'])
+    if codigo_guardado:
+        producto['barcode'] = codigo_guardado
+    if codigo_guardado and producto['imagen']:
         return producto
     
     try:
@@ -67,19 +81,27 @@ def extraer_detalle_producto(producto):
         
         # Opcional: imprimir el status_code en caso de error para depurar
         if response.status_code != 200:
-            producto['barcode'] = f"HTTP_{response.status_code}"
+            if not codigo_guardado:
+                producto['barcode'] = f"HTTP_{response.status_code}"
             return producto
             
         soup = BeautifulSoup(response.text, 'html.parser')
         span_codigo = soup.find('span', class_='bar_code_span')
+        if not producto['imagen']:
+            og_imagen = soup.find('meta', attrs={'property': 'og:image'})
+            candidato = og_imagen.get('content', '').strip() if og_imagen else ''
+            producto['imagen'] = urljoin(BASE_URL, candidato) if candidato else ''
         
-        if span_codigo and span_codigo.text.strip():
+        if codigo_guardado:
+            pass
+        elif span_codigo and span_codigo.text.strip():
             producto['barcode'] = span_codigo.text.strip()
         else:
             producto['barcode'] = "No_Encontrado" 
             
     except Exception as e:
-        producto['barcode'] = "Error_Timeout"
+        if not codigo_guardado:
+            producto['barcode'] = "Error_Timeout"
         
     return producto
 
@@ -97,6 +119,10 @@ def scrapear_catalogo():
                                    if re.fullmatch(r'\d{8,14}', fila['barcode'] or '')})
     print(f'{len(barcodes_cache)} códigos de barras históricos disponibles')
     reanudar = os.environ.get('EMPORIUM_RESUME') == '1' and CHECKPOINT.exists() and CSV_PATH.exists()
+    if reanudar:
+        with CSV_PATH.open(newline='', encoding='utf-8-sig') as entrada:
+            if 'imagen' not in next(csv.reader(entrada), []):
+                raise RuntimeError('El CSV anterior no tiene imagen; ejecuta Emporium sin --resume')
     estado = json.loads(CHECKPOINT.read_text(encoding='utf-8')) if reanudar else {'categoria': 0, 'pagina': 1}
     vistos = set()
     if reanudar:
@@ -107,7 +133,7 @@ def scrapear_catalogo():
     with CSV_PATH.open(mode='a' if reanudar else 'w', newline='', encoding='utf-8') as csv_file:
         writer = csv.writer(csv_file, delimiter=',', quotechar='"', quoting=csv.QUOTE_MINIMAL)
         if not reanudar:
-            writer.writerow(['codigo_interno', 'barcode', 'nombre', 'precio_base_ref', 'precio_final_ref', 'categoria'])
+            writer.writerow(['codigo_interno', 'barcode', 'nombre', 'precio_base_ref', 'precio_final_ref', 'categoria', 'imagen'])
 
         for indice, (cat_code, cat_name) in enumerate(CATEGORIAS.items()):
             if indice < estado['categoria']:
@@ -150,7 +176,8 @@ def scrapear_catalogo():
                         'precio_base_ref': precio_ref,
                         'precio_final_ref': precio_ref,
                         'categoria': cat_name,
-                        'barcode': '' 
+                        'barcode': '',
+                        'imagen': imagen_producto(prod),
                     })
 
                 # Mantenemos los hilos a un nivel conservador (5) para evitar ser bloqueados por rate-limiting
@@ -160,7 +187,7 @@ def scrapear_catalogo():
                 for res in resultados:
                     writer.writerow([
                         res['codigo_interno'], res['barcode'], res['nombre'], 
-                        res['precio_base_ref'], res['precio_final_ref'], res['categoria']
+                        res['precio_base_ref'], res['precio_final_ref'], res['categoria'], res['imagen']
                     ])
                     vistos.add(res['codigo_interno'])
                     print(f"Guardado: {res['nombre'][:30]}... | ${res['precio_base_ref']} | Cod: {res['barcode']}")

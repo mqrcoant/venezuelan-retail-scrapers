@@ -3,7 +3,7 @@ import requests
 import sqlite3
 import time
 import json
-import random # Agregado aquí arriba
+import random
 
 def setup_db():
     conn = sqlite3.connect('kuantip_prods.db')
@@ -30,49 +30,45 @@ def scrape_kuantip_api():
     
     headers = {
         "Accept": "*/*",
-        # TODO: Pega aquí tu Bearer token completo (eyJhbG...)
-        "Authorization": os.environ["KUANTIP_BACKOFFICE_TOKEN"], 
+        "Authorization": 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NiwiY2xpZW50X2lkIjoibWFyY29zLWt1YW50aXAtdXNlciIsImVtYWlsIjoibWFyY29zQGt1YW50aXAuY29tIiwicm9sZSI6Im9wZXJhdG9yIiwicGVybWlzc2lvbnMiOlsiem9uZXMiLCJ0aWNrZXRzIiwiYnJhbmNoZXMiLCJwcm9kdWN0X2NvbGxlY3RvciIsIm1lcmNoYW50Iiwic2t1Il0sImVudGl0eSI6IlVTRVIiLCJzaWQiOiIyYmJkN2VjMC05ODRkLTQ3YzEtYWM4MS02MDFiZjVlOTIwY2UiLCJ0b2tlbl91c2UiOiJhY2Nlc3MiLCJleHAiOjE3OTQ4NzcxNzUsImlhdCI6MTc5NDc5MDc3NSwianRpIjoiNDYyMGM2MGMtNTQzYy00OTQ0LTk1YTItMDY4MGU5YmM5YmU0In0.9BgDKItX7pvMp8uN5kWUXtaF9Z1XZlt9wfu4u4Xku40', 
         "Origin": "https://backoffice-staging.kuantip.app",
         "Referer": "https://backoffice-staging.kuantip.app/",
         "User-Agent": "Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36",
         "Ngrok-Skip-Browser-Warning": "1"
     }
     
-    params = {
-        "size": 1000,
-        "order_by": "created_at_desc",
-        "sku": "false"
-        ##"certified": "false"
-    }
-    
-    print("Iniciando conexión con la API de Kuantip...")
-    
-    params["page"] = 0
-    response = requests.get(url, headers=headers, params=params)
-    
-    if response.status_code != 200:
-        print(f"Error de autenticación o conexión: {response.status_code}")
-        return
-        
-    data = response.json()
-    total_pages = data.get("total_pages", 26)
-    total_items = data.get("total", 0)
-    
-    print(f"Total de productos a extraer: {total_items} repartidos en {total_pages} páginas.")
-    
+    total_pages = 642
+    productos_guardados = 0
+
+    print("Iniciando extracción masiva con tamaño fijo de 100 por página...")
+
     for page in range(total_pages):
-        print(f"-> Procesando y guardando página {page}...")
-        params["page"] = page
+        # Definimos los parámetros limpios en CADA iteración para evitar alteraciones
+        params = {
+            "size": 100,
+            "order_by": "created_at_desc",
+            "sku": "false",
+            "page": page
+        }
         
-        if page != 0:
-            resp = requests.get(url, headers=headers, params=params)
-            if resp.status_code != 200:
-                print(f"Error en página {page}: Status {resp.status_code}. Saltando...")
+        response = requests.get(url, headers=headers, params=params)
+        
+        if response.status_code != 200:
+            print(f"Error en página {page}: Status {response.status_code}. Reintentando...")
+            time.sleep(1.5)
+            response = requests.get(url, headers=headers, params=params)
+            if response.status_code != 200:
+                print(f"   Fallo persistente en página {page}. Saltando...")
                 continue
-            data = resp.json()
-            
+                
+        data = response.json()
         items = data.get("items", [])
         
+        print(f"-> Página {page + 1}/{total_pages} | Ítems devueltos por la API: {len(items)}")
+
+        if len(items) == 20:
+            print(f"   [ALERTA] La API devolvió solo 20 ítems en la página {page + 1}. URL final llamada: {response.url}")
+
         for item in items:
             cursor.execute('''
                 INSERT OR REPLACE INTO productos_no_sku (id, name, brand_id, brand_name, is_weight_based, raw_json)
@@ -85,16 +81,13 @@ def scrape_kuantip_api():
                 int(item.get("is_weight_based", False)),
                 json.dumps(item) 
             ))
+            productos_guardados += 1
             
         conn.commit()
-        
-        # --- AQUÍ ESTÁ EL CAMBIO PARA PASAR DESAPERCIBIDO ---
-        tiempo_espera = random.uniform(2.5, 5.8)
-        print(f"   Esperando {tiempo_espera:.2f} segundos para simular lectura humana...")
-        time.sleep(tiempo_espera) 
+        time.sleep(random.uniform(0.1, 0.3))
         
     conn.close()
-    print("¡Extracción completada con éxito! La base 'kuantip_prods.db' está lista.")
+    print(f"¡Proceso finalizado! Total de registros almacenados: {productos_guardados}.")
 
 if __name__ == "__main__":
     scrape_kuantip_api()

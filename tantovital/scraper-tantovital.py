@@ -14,7 +14,7 @@ HEADERS = {
 # CONFIGURACIÓN: Elige la cadena a extraer
 # Opciones válidas: "FarmaGO", "Cristalmed", "Enviamed", "Farmacia Beca"
 # ==========================================
-CADENA_A_EXTRAER = "Farmacia Beca"  # Cambia esto según la cadena que quieras scrapear
+CADENA_A_EXTRAER = "FarmaGO"  # Cambia esto según la cadena que quieras scrapear
 
 def obtener_sucursales_por_cadena(cadena_objetivo, session):
     """Extrae la timeline y filtra solo las sucursales de la cadena seleccionada."""

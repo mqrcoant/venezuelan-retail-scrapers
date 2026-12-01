@@ -111,7 +111,9 @@ def seleccionar_por_busqueda(page, scrollbox, nombre):
     for _ in range(100):
         nombres = [valor.strip() for valor in page.locator('div.item-single span.dimension-value').all_text_contents()]
         if nombre in nombres:
-            page.locator('div.item-single').nth(nombres.index(nombre)).click()
+            with page.expect_response(lambda response: 'datastudio.google.com/batchedDataV2' in response.url and response.status == 200,
+                                      timeout=20000):
+                page.locator('div.item-single').nth(nombres.index(nombre)).click()
             return
         antes, despues, maximo = scrollbox.evaluate("""el => {
             const antes = el.scrollTop;
@@ -145,41 +147,15 @@ def main():
             if scrollbox.evaluate('el => el === null'):
                 raise RuntimeError('No se encontró la lista desplazable')
             manifiesto = os.environ.get('FARMATENCION_NAMES_FILE')
-            if manifiesto and procesados:
-                # Reanudación de una corrida cuya lista ya fue enumerada por búsquedas.
+            if manifiesto:
+                # Un manifiesto verificado evita repetir la enumeración al reanudar.
                 nombres_disponibles = set(json.loads(Path(manifiesto).read_text(encoding='utf-8')))
                 nombres_disponibles.discard('--- All Others ---')
-                print(f'Manifiesto de reanudación: {len(nombres_disponibles)} nombres', flush=True)
+                print(f'Manifiesto: {len(nombres_disponibles)} nombres', flush=True)
             else:
-                scrollbox.evaluate('el => el.scrollTop = 0')
-                sin_nuevos = 0
-                while True:
-                    nombres = [nombre.strip() for nombre in page.locator('div.item-single span.dimension-value').all_text_contents()]
-                    nuevos = 0
-                    for indice, nombre in enumerate(nombres):
-                        if not nombre or nombre == '--- All Others ---' or nombre in procesados:
-                            continue
-                        firma_previa = tuple(celdas_y_total(page)['valores'][:16])
-                        page.locator('div.item-single').nth(indice).click()
-                        filas = filas_producto(page, nombre, firma_previa)
-                        guardar_producto(nombre, filas)
-                        procesados[nombre] = filas
-                        nuevos += 1
-                        print(f'{len(procesados)}: {nombre} | {len(filas)} filas', flush=True)
-                    sin_nuevos = 0 if nuevos else sin_nuevos + 1
-                    antes, despues, maximo = scrollbox.evaluate("""el => {
-                        const antes = el.scrollTop;
-                        el.scrollTop = Math.min(el.scrollTop + el.clientHeight * .72, el.scrollHeight);
-                        return [antes, el.scrollTop, el.scrollHeight - el.clientHeight];
-                    }""")
-                    page.wait_for_timeout(150)
-                    if despues >= maximo - 2 and sin_nuevos >= 3:
-                        break
-                    if abs(despues - antes) < 1 and despues < maximo - 2:
-                        raise RuntimeError('El scroll del reporte se detuvo inesperadamente')
                 nombres_disponibles = descubrir_nombres(page, scrollbox)
             faltantes = sorted(nombres_disponibles - procesados.keys())
-            print(f'Recuperando {len(faltantes)} productos omitidos por la lista inicial', flush=True)
+            print(f'Consultando {len(faltantes)} productos por búsqueda exacta', flush=True)
             for nombre in faltantes:
                 firma_previa = tuple(celdas_y_total(page)['valores'][:16])
                 seleccionar_por_busqueda(page, scrollbox, nombre)
