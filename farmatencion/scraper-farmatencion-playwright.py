@@ -1,5 +1,6 @@
 """Extrae el reporte público de Farmatención con checkpoint por producto."""
 
+import datetime as dt
 import json
 import os
 import string
@@ -24,6 +25,8 @@ def leer_checkpoint():
         with CHECKPOINT.open(encoding='utf-8') as archivo:
             for linea in archivo:
                 dato = json.loads(linea)
+                if any(not fila.get('fecha_extraccion') for fila in dato['filas']):
+                    raise RuntimeError('Checkpoint anterior sin fecha_extraccion; ejecuta sin --resume')
                 registros[dato['producto']] = dato['filas']
     registros.pop('--- All Others ---', None)
     return registros
@@ -63,7 +66,7 @@ def filas_producto(page, nombre, firma_previa):
         if zona and zona.lower() != 'zona':
             filas.append({'Producto': nombre, 'Zona': zona,
                           'Principio Activo': principio, 'Precio $': precio,
-                          'Dispo.': dispo})
+                          'Dispo.': dispo, 'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds")})
     if len(filas) != total:
         raise RuntimeError(f'{nombre}: pie indica {total} filas y se leyeron {len(filas)}')
     return filas

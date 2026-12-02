@@ -1,4 +1,5 @@
 import os
+import datetime as dt
 import requests
 import csv
 import time
@@ -35,7 +36,7 @@ def scrape_kuantip_merchants_csv():
         # Definimos las columnas incluyendo los datos aplanados de la cadena (branch)
         campos = [
             'id', 'name', 'identification', 'address', 'status', 
-            'branch_id', 'branch_name', 'location', 'image', 'image_bg', 'raw_json'
+            'branch_id', 'branch_name', 'location', 'image', 'image_bg', 'raw_json', 'fecha_extraccion'
         ]
         escritor_csv = csv.DictWriter(archivo_csv, fieldnames=campos)
         
@@ -62,7 +63,7 @@ def scrape_kuantip_merchants_csv():
                 break
                 
             for item in merchants:
-                # Eliminar las fechas para cumplir con el requerimiento
+                # Omitir fechas administrativas; fecha_extraccion registra la captura.
                 item.pop("created_at", None)
                 item.pop("updated_at", None)
                 item.pop("deleted_at", None)
@@ -72,6 +73,7 @@ def scrape_kuantip_merchants_csv():
                 
                 # Escribimos la fila en el CSV
                 escritor_csv.writerow({
+                    'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                     'id': item.get("id", ""),
                     'name': item.get("name", ""),
                     'identification': item.get("identification", ""),
@@ -92,7 +94,7 @@ def scrape_kuantip_merchants_csv():
             
             page += 1
             
-    print(f"¡Extracción completada con éxito! El archivo '{nombre_archivo}' está listo y sin fechas.")
+    print(f"¡Extracción completada con éxito! El archivo '{nombre_archivo}' incluye fecha_extraccion.")
 
 if __name__ == "__main__":
     scrape_kuantip_merchants_csv()

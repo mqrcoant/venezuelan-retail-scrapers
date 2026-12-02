@@ -162,6 +162,8 @@ def normalizar_dataset(ruta_entrada, ruta_salida):
     df_plantilla['CATEGORIA'] = df[col_cat] if col_cat else ""
     df_plantilla['SUBCATEGORIA'] = df[col_subcat] if col_subcat else ""
     df_plantilla['IMAGEN'] = df[col_img] if col_img else ""
+    col_fecha = buscar_columna(columnas_orig, ['fecha extraccion', 'fecha extracción', 'fecha de extraccion', 'fecha de extracción', 'scraped at', 'fecha origen'])
+    df_plantilla['fecha_extraccion'] = df[col_fecha] if col_fecha else ""
 
     # --- LÓGICA DE PRECIOS MEJORADA ---
     precio_base_final = ""

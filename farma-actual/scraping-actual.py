@@ -1,3 +1,4 @@
+import datetime as dt
 import requests
 from bs4 import BeautifulSoup
 import csv
@@ -82,6 +83,7 @@ def scrapear_farmacia_actual():
                     pass
 
             productos_extraidos.append({
+                'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                 'sku_interno': sku_interno,
                 'nombre': nombre,
                 'precio_bs': precio_bs,
@@ -98,7 +100,7 @@ def scrapear_farmacia_actual():
         time.sleep(0.5)
 
     if productos_extraidos:
-        cabeceras = ['sku_interno', 'nombre', 'precio_bs', 'precio_ref', 'imagen', 'enlace']
+        cabeceras = ['sku_interno', 'nombre', 'precio_bs', 'precio_ref', 'imagen', 'enlace', 'fecha_extraccion']
         with open('maestro_tu_farmacia_actual.csv', mode='w', newline='', encoding='utf-8') as archivo:
             writer = csv.DictWriter(archivo, fieldnames=cabeceras)
             writer.writeheader()

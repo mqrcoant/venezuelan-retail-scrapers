@@ -38,6 +38,7 @@ class PipelineTests(unittest.TestCase):
                         'producto_url': 'https://www.plansuarez.com/?product_id=1',
                         'precio_con_iva_bs': '1234.56', 'precio_principal': '1234.56',
                         'moneda_precio_principal': 'Bs',
+                        'fecha_extraccion': '2026-12-01T14:30:00-04:00',
                     }
                     if mode == 'sin_precio':
                         row['precio_con_iva_bs'] = ''
@@ -58,6 +59,7 @@ class PipelineTests(unittest.TestCase):
                 frame = pd.read_excel(output, dtype={'ean': str})
                 self.assertEqual(frame.iloc[0]['ean'], '0012345678905')
                 self.assertEqual(frame.iloc[0]['precio_con_iva_bs'], 1234.56)
+                self.assertEqual(frame.iloc[0]['fecha_extraccion'], '2026-12-01T14:30:00-04:00')
             else:
                 self.assertEqual(result['estado'], 'error', result)
                 self.assertEqual(output.read_bytes(), b'catalogo anterior')
@@ -79,6 +81,33 @@ class PipelineTests(unittest.TestCase):
 
     def test_identidades_duplicadas_conservan_excel(self):
         self.ejecutar_plansuarez('duplicado')
+
+    def test_fecha_ausente_o_vacia_no_publica_excel(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'catalogo.csv'
+            output = Path(directory) / 'salida'
+            for row in ({'ean': '00123'}, {'ean': '00123', 'fecha_extraccion': ''},
+                        {'ean': '00123', 'fecha_extraccion': 'no es fecha'}):
+                pd.DataFrame([row]).to_csv(source, index=False)
+                with self.assertRaises(ValueError):
+                    pipeline.publish_csv(source, output)
+                self.assertFalse(output.exists())
+
+    def test_fecha_existente_se_conserva_sin_reetiquetar(self):
+        for column, value in (('fecha_extraccion', '14-11-2026'),
+                              ('Fecha de Extraccion', '2026-11-14 12:30:00')):
+            self.assertEqual(pipeline.validate_extraction_dates(pd.DataFrame({column: [value]})), column)
+
+    def test_fecha_dia_mes_no_se_interpreta_como_mes_dia(self):
+        dates = pipeline.parse_extraction_dates(pd.Series(['01-12-2026', '02-12-2026']))
+        self.assertEqual(dates.dt.month.tolist(), [12, 12])
+        self.assertEqual(dates.dt.day.tolist(), [1, 2])
+
+    def test_seleccion_buenos_incluye_tucentral_y_excluye_no_aprobados(self):
+        stores = pipeline.good_stores()
+        self.assertEqual(len(stores), 13)
+        self.assertIn('tucentralonline', stores)
+        self.assertFalse(set(stores) & {'tantovital', 'farmatencion', 'farma-actual', 'plansuarez'})
 
 
 if __name__ == '__main__':

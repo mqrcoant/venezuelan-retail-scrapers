@@ -1,3 +1,4 @@
+import datetime as dt
 import asyncio
 import aiohttp
 from bs4 import BeautifulSoup
@@ -100,6 +101,7 @@ async def scrape_category(session, cat_url, nombre_categoria, sem):
                     continue
                     
                 prod_data = {
+                    "fecha_extraccion": dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                     "categoria": nombre_categoria,
                     "nombre": title_el.text.strip(),
                     "precio_final": price_el.text.strip() if price_el else None,

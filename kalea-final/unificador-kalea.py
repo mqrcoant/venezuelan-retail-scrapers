@@ -26,6 +26,7 @@ def unificar_y_filtrar_catalogos(archivo_val, archivo_ccs, archivo_validos, arch
                 llave = generar_llave(row, ean_limpio)
                 
                 productos_unicos[llave] = {
+                    'fecha_extraccion': row.get('fecha_extraccion', ''),
                     'ean': ean_limpio,  # Guardamos la versión ya sin espacios
                     'name': row.get('name', '').strip(),
                     'brand': row.get('brand', '').strip(),
@@ -68,6 +69,7 @@ def unificar_y_filtrar_catalogos(archivo_val, archivo_ccs, archivo_validos, arch
                 else:
                     # Producto exclusivo de Caracas
                     productos_unicos[llave] = {
+                        'fecha_extraccion': row.get('fecha_extraccion', ''),
                         'ean': ean_limpio,
                         'name': row.get('name', '').strip(),
                         'brand': row.get('brand', '').strip(),
@@ -97,6 +99,7 @@ def unificar_y_filtrar_catalogos(archivo_val, archivo_ccs, archivo_validos, arch
     
     # Se añade image_url a las columnas finales
     columnas_finales = [
+        'fecha_extraccion',
         'ean', 'name', 'brand', 'department', 'category', 'image_url', 'disponibilidad',
         'price_base_bs_val', 'price_final_bs_val', 'price_base_ref_val', 'price_final_ref_val',
         'price_base_bs_ccs', 'price_final_bs_ccs', 'price_base_ref_ccs', 'price_final_ref_ccs'

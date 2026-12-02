@@ -1,3 +1,4 @@
+import datetime as dt
 import requests
 from bs4 import BeautifulSoup
 import csv
@@ -314,6 +315,7 @@ def scrapear_categoria(url_base, nombre_categoria, nombre_sede, productos_dict, 
             tiendas_acumuladas = productos_dict[sku]['tiendas_disponibles'] if sku in productos_dict else [nombre_sede]
             
             productos_dict[sku] = {
+                'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                 'categoria': nombre_categoria,
                 'sku': sku,
                 'nombre': nombre,
@@ -335,7 +337,7 @@ def guardar_csv_maestro(productos_dict, nombre_archivo="maestro_elplazas.csv", s
     if not productos_dict:
         return
 
-    cabeceras = ['categoria', 'sku', 'nombre', 'precio_ref_final', 'precio_sin_iva', 'imagen', 'tiendas_disponibles']
+    cabeceras = ['categoria', 'sku', 'nombre', 'precio_ref_final', 'precio_sin_iva', 'imagen', 'tiendas_disponibles', 'fecha_extraccion']
     
     with open(nombre_archivo, mode='w', newline='', encoding='utf-8') as archivo_csv:
         escritor = csv.DictWriter(archivo_csv, fieldnames=cabeceras)

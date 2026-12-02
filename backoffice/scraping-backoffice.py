@@ -1,4 +1,5 @@
 import os
+import datetime as dt
 import requests
 import sqlite3
 import time
@@ -19,6 +20,8 @@ def setup_db():
             raw_json TEXT
         )
     ''')
+    if 'fecha_extraccion' not in {column[1] for column in cursor.execute('PRAGMA table_info(productos_no_sku)')}:
+        cursor.execute('ALTER TABLE productos_no_sku ADD COLUMN fecha_extraccion TEXT')
     conn.commit()
     return conn
 
@@ -71,15 +74,16 @@ def scrape_kuantip_api():
 
         for item in items:
             cursor.execute('''
-                INSERT OR REPLACE INTO productos_no_sku (id, name, brand_id, brand_name, is_weight_based, raw_json)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT OR REPLACE INTO productos_no_sku (id, name, brand_id, brand_name, is_weight_based, raw_json, fecha_extraccion)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
             ''', (
                 item.get("id"), 
                 item.get("name"), 
                 item.get("brand_id"), 
                 item.get("brand_name"),
                 int(item.get("is_weight_based", False)),
-                json.dumps(item) 
+                json.dumps(item),
+                dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
             ))
             productos_guardados += 1
             

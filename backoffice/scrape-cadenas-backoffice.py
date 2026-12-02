@@ -1,4 +1,5 @@
 import os
+import datetime as dt
 import requests
 import csv
 import time
@@ -34,7 +35,7 @@ def scrape_kuantip_branches_csv():
     # Abrimos el archivo CSV en modo escritura
     with open(nombre_archivo, mode='w', newline='', encoding='utf-8') as archivo_csv:
         # Definimos las columnas del CSV
-        campos = ['id', 'name', 'image', 'image_bg', 'raw_json']
+        campos = ['id', 'name', 'image', 'image_bg', 'raw_json', 'fecha_extraccion']
         escritor_csv = csv.DictWriter(archivo_csv, fieldnames=campos)
         
         # Escribimos la cabecera (primera fila)
@@ -61,13 +62,14 @@ def scrape_kuantip_branches_csv():
                 break
                 
             for item in branches:
-                # Eliminar las fechas para cumplir con el requerimiento "sin fechas"
+                # Omitir fechas administrativas; fecha_extraccion registra la captura.
                 item.pop("created_at", None)
                 item.pop("updated_at", None)
                 item.pop("deleted_at", None)
                 
                 # Escribimos la fila en el CSV
                 escritor_csv.writerow({
+                    'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                     'id': item.get("id", ""),
                     'name': item.get("name", ""),
                     'image': item.get("image", ""),
@@ -82,7 +84,7 @@ def scrape_kuantip_branches_csv():
             
             page += 1
             
-    print(f"¡Extracción completada con éxito! El archivo '{nombre_archivo}' está listo y sin fechas.")
+    print(f"¡Extracción completada con éxito! El archivo '{nombre_archivo}' incluye fecha_extraccion.")
 
 if __name__ == "__main__":
     scrape_kuantip_branches_csv()

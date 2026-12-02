@@ -1,3 +1,4 @@
+import datetime as dt
 import requests
 import time
 import csv
@@ -43,7 +44,10 @@ def scrapear_madison_shopify(rutas, dominio):
                     respuesta = session.get(url_json, timeout=20)
                     if respuesta.status_code != 429:
                         break
-                    espera = 10 * (2 ** intento)
+                    if intento == 2:
+                        break
+                    retry_after = respuesta.headers.get('Retry-After', '0').strip()
+                    espera = max(10 * (2 ** intento), int(retry_after) if retry_after.isdigit() else 0)
                     print(f"     [!] HTTP 429; pausa de {espera}s antes de reintentar")
                     time.sleep(espera)
                 if respuesta.status_code != 200:
@@ -87,6 +91,7 @@ def scrapear_madison_shopify(rutas, dominio):
                             'disponible': bool(variante.get('available')),
                             'descripcion': descripcion,
                             'actualizado_en_tienda': variante.get('updated_at'),
+                            'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                             'imagen': img_url
                         })
                     
@@ -106,7 +111,7 @@ def guardar_madison_csv(datos, archivo="maestro_madison.csv"):
     datos_deduplicados = {p['_id_interno']: p for p in datos}.values()
     
     # Columnas limpias finales (reincorporando sku_interno)
-    cabeceras = ['comercio', 'departamento', 'subcategoria', 'marca', 'ean', 'sku_interno', 'nombre', 'precio', 'precio_anterior', 'disponible', 'descripcion', 'actualizado_en_tienda', 'imagen']
+    cabeceras = ['comercio', 'departamento', 'subcategoria', 'marca', 'ean', 'sku_interno', 'nombre', 'precio', 'precio_anterior', 'disponible', 'descripcion', 'actualizado_en_tienda', 'imagen', 'fecha_extraccion']
     
     with open(archivo, mode='w', newline='', encoding='utf-8') as f:
         escritor = csv.DictWriter(f, fieldnames=cabeceras, extrasaction='ignore')

@@ -4,7 +4,7 @@ Este repositorio tiene como raíz la antigua carpeta `scripts`. El commit `72e8c
 
 ## Estructura
 
-- `pipeline.py`: ejecuta una tienda o todas, comprueba que cada salida sea de la corrida nueva y convierte CSV finales a XLSX sin transformar EAN/SKU en números.
+- `pipeline.py`: ejecuta una tienda, las aprobadas (`--good`) o todas; comprueba que cada salida sea de la corrida nueva y tenga fecha de extracción, y convierte CSV finales a XLSX sin transformar EAN/SKU en números.
 - Farmatodo conserva su salida JSON nativa con precios y stock por ciudad; [notas y configuración](farmatodo/farmatodo-notes.md).
 - `zz-finales/`: resultados nuevos listos para revisar. Las tiendas con múltiples archivos usan una subcarpeta (`kalea`, `dataprecio`, `emporium`, `farmago`, `locatel`, `saas`, `farma-actual`, `tucentralonline`).
 - [`zz-finales/README.md`](zz-finales/README.md): índice que distingue cada catálogo nuevo del histórico conservado en el commit primitivo.
@@ -23,6 +23,7 @@ python -m playwright install chromium
 python pipeline.py --list
 $env:BCV_RATE = '904.45'  # indicar la tasa correspondiente a la fecha de la corrida
 python pipeline.py --store kalea
+python pipeline.py --good --timeout 43200
 python pipeline.py --all --timeout 1800
 ```
 
@@ -31,6 +32,10 @@ No escribas credenciales en scripts ni en archivos rastreados por Git. Para Plaz
 Dataprecio ejecuta en orden el scraper inicial, los dos rescates y el separador. Fusiona por `ID_Dataprecio` y `Tienda` y exige las 17 tiendas antes de publicar los Excel. Si el sitio no muestra productos reales o la paginación verificable, no se publica un resultado incompleto.
 
 Los scripts con navegación pesada pueden requerir un `--timeout` mayor. Un código de salida cero sin archivos nuevos se considera error. El resumen y los logs muestran la causa; no se reutilizan archivos antiguos como éxitos.
+
+`--good` consulta la columna «Precio bueno» de `ESTADO_PRECIOS.md`; incluye las 13 tiendas aprobadas, también TuCentral. `--all` incluye tiendas pendientes de aprobación. Los Excel que debes abrir están en `zz-finales/`, no en las carpetas de trabajo de cada tienda. `--zip-good` reúne los catálogos aprobados existentes y no los vuelve a extraer.
+
+Todos los scrapers de tiendas incluyen fecha de extracción: los que no tenían fecha agregan `fecha_extraccion` con fecha, hora y zona de Venezuela (`-04:00`) al capturar cada registro. Se conservan las columnas ya existentes de Locatel, Farmago, SaaS y Río Market; Farmatodo conserva `scraped_at` por ciudad. La fecha se mantiene al convertir a Excel y al reanudar; no se reemplazan fechas de datos anteriores por la fecha de publicación. Los checkpoints antiguos sin fecha requieren una corrida nueva. En el consolidado de TuCentral se muestra la fecha más antigua de las sedes agrupadas; el detalle conserva la fecha de cada fila.
 
 SaaS, Emporium, Superfreshmarket, TuCentral y Farmatención guardan puntos de reanudación locales en `logs/`. Tras una interrupción, usa `python pipeline.py --store saas --resume --timeout 14400` (sustituye `saas` por la tienda correspondiente). No copies un CSV histórico como si fuera una corrida nueva. TuCentral produce un consolidado y un detalle de precio y stock por sede.
 
@@ -55,7 +60,7 @@ python -m unittest discover -s tests -v
 
 El scraper directo está en `plansuarez/scrprplansuarez.py`. Recorre categorías y paginación, confirma precios en las fichas y genera `plansuarez/catalogo_plansuarez.csv`. El pipeline valida el esquema y publica `zz-finales/plansuarez/catalogo_plansuarez.xlsx`, conservando EAN como texto y precios como números. Un producto aparece una sola vez por `product_id`, aunque pertenezca a varias categorías.
 
-Si faltan categorías, páginas o precios confirmados en bolívares, la corrida falla y conserva los archivos anteriores. No tiene reanudación: el CSV publicable se reemplaza al completar todas las categorías. La columna `ean` proviene del nombre de la imagen; no acredita por sí sola que el código sea un GTIN válido.
+Si faltan categorías, páginas o precios confirmados en bolívares, la corrida falla y conserva los archivos anteriores. Plan Suárez permite continuar la misma corrida con `--resume`: conserva las fichas confirmadas y sus fechas en `logs/plansuarez_fichas_checkpoint.jsonl`. El CSV publicable se reemplaza al completar todas las categorías. El transporte automático usa un navegador normal con perfil aislado si HTTP recibe una verificación de acceso; no utiliza los perfiles personales. La columna `ean` proviene del nombre de la imagen; no acredita por sí sola que el código sea un GTIN válido.
 
 La consulta del 23/11/2026 encontró una verificación de acceso sin catálogo. La integración está probada localmente; falta completar y revisar una corrida real antes de incluir Plan Suárez entre los precios aprobados o en `--zip-good`. El Excel local `catalogo_plansuarez_ean_actualizado.xlsx` se conserva como referencia y queda fuera de Git.
 

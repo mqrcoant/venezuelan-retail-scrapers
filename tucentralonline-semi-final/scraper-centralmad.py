@@ -1,3 +1,4 @@
+import datetime as dt
 import json
 import pandas as pd
 import time
@@ -80,12 +81,15 @@ def procesar_y_guardar_excel(datos, nombre_archivo):
         return
         
     df = pd.DataFrame(datos)
+    if 'fecha_extraccion' not in df:
+        df['fecha_extraccion'] = ''
     df['SKU'] = df['SKU'].fillna('').astype(str)
     df['_clave'] = df['SKU'].where(df['SKU'].ne(''), df['URL del Producto'].fillna(''))
     vacias = df['_clave'].eq('')
     df.loc[vacias, '_clave'] = 'fila_' + df.index[vacias].astype(str)
     df = df.drop_duplicates(subset=['_clave', 'Sede'], keep='first')
     df_agrupado = df.groupby('_clave', as_index=False).agg({
+        'fecha_extraccion': 'min',
         'SKU': 'first',
         'Nombre': 'first',
         'Categoría 1': 'first',
@@ -112,6 +116,8 @@ def main():
         with CHECKPOINT.open(encoding='utf-8') as archivo:
             for linea in archivo:
                 registro = json.loads(linea)
+                if any(not p.get('fecha_extraccion') for p in registro['productos']):
+                    raise RuntimeError('Checkpoint anterior sin fecha_extraccion; ejecuta sin --resume')
                 paginas_guardadas[registro['clave']] = registro['productos']
     print(f'Reanudando con {len(paginas_guardadas)} páginas guardadas', flush=True)
 
@@ -175,6 +181,7 @@ def main():
                         for raw in spans:
                             data = json.loads(raw or '{}')
                             productos_pagina.append({
+                                'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                                 'SKU': str(data.get('sku') or ''),
                                 'Nombre': data.get('item_name'),
                                 'Categoría 1': data.get('item_category'),

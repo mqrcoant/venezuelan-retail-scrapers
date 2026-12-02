@@ -1,3 +1,4 @@
+import datetime as dt
 import requests
 from bs4 import BeautifulSoup
 import csv
@@ -75,6 +76,7 @@ def extraer_catalogo_badan():
                 'id_badan': id_interno,
                 'sku_vtex_ean': ean_oculto if ean_oculto else sku_oculto,
                 'nombre': nombre,
+                'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                 'marca_origen': origen,
                 'precio_base': precio,
                 'imagen': imagen,
@@ -93,7 +95,7 @@ def extraer_catalogo_badan():
 
     # 3. Guardado del Maestro
     if productos_extraidos:
-        cabeceras = ['id_badan', 'sku_vtex_ean', 'nombre', 'marca_origen', 'precio_base', 'imagen', 'url']
+        cabeceras = ['id_badan', 'sku_vtex_ean', 'nombre', 'marca_origen', 'precio_base', 'imagen', 'url', 'fecha_extraccion']
         with open('maestro_badan_optimizado.csv', mode='w', newline='', encoding='utf-8') as archivo:
             writer = csv.DictWriter(archivo, fieldnames=cabeceras)
             writer.writeheader()

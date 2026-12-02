@@ -1,4 +1,5 @@
 import csv
+import datetime as dt
 import re
 import time
 import random
@@ -486,6 +487,7 @@ def parse_product_card(product, category_name):
 
     return {
         "_product_id": product_id,
+        "fecha_extraccion": dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
 
         "sku_interno": sku_fallback,
         "nombre": name,
@@ -795,6 +797,7 @@ def apply_memberships(
 # ============================================================
 
 CSV_COLUMNS = [
+    "fecha_extraccion",
     "sku_interno",
     "nombre",
     "categoria_principal",

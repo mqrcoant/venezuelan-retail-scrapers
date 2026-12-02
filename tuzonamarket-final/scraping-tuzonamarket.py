@@ -1,3 +1,4 @@
+import datetime as dt
 import requests
 import csv
 import time
@@ -112,6 +113,7 @@ def procesar_item(item, lista_destino, categoria):
             precio_ref_final = precio_basico
 
     lista_destino.append({
+        'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
         'categoria': categoria,
         'sku': sku,
         'nombre': nombre,
@@ -152,7 +154,7 @@ if __name__ == "__main__":
     print(f"\nGuardando {len(todos_los_productos)} productos en total...")
     
     with open(nombre_archivo_salida, mode='w', newline='', encoding='utf-8') as archivo_csv:
-        cabeceras = ['categoria', 'sku', 'nombre', 'precio_base_ref', 'precio_ref_final']
+        cabeceras = ['categoria', 'sku', 'nombre', 'precio_base_ref', 'precio_ref_final', 'fecha_extraccion']
         writer = csv.DictWriter(archivo_csv, fieldnames=cabeceras)
         writer.writeheader()
         writer.writerows(todos_los_productos)

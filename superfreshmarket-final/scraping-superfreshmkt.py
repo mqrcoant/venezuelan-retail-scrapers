@@ -1,3 +1,4 @@
+import datetime as dt
 import undetected_chromedriver as uc
 from bs4 import BeautifulSoup
 import csv
@@ -46,10 +47,13 @@ def scrapear_super_fresh_market():
     skus_vistos = set()
     if reanudar:
         with CSV_PATH.open(newline='', encoding='utf-8') as entrada:
-            for fila in csv.DictReader(entrada):
+            reader = csv.DictReader(entrada)
+            if 'fecha_extraccion' not in (reader.fieldnames or []):
+                raise RuntimeError('Checkpoint anterior sin fecha_extraccion; ejecuta sin --resume')
+            for fila in reader:
                 skus_vistos.add(fila['sku_ean'] or fila['enlace'])
         print(f"Reanudando desde {estado}; {len(skus_vistos)} productos guardados")
-    cabeceras = ['sku_ean', 'nombre', 'categoria', 'precio_base_ref', 'precio_final_ref', 'estado_iva', 'imagen', 'enlace']
+    cabeceras = ['sku_ean', 'nombre', 'categoria', 'precio_base_ref', 'precio_final_ref', 'estado_iva', 'imagen', 'enlace', 'fecha_extraccion']
 
     with CSV_PATH.open(mode='a' if reanudar else 'w', newline='', encoding='utf-8') as archivo:
         writer = csv.DictWriter(archivo, fieldnames=cabeceras)
@@ -124,6 +128,7 @@ def scrapear_super_fresh_market():
                             pass
 
                     datos_pagina.append({
+                        'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                         'sku_ean': sku_ean,
                         'nombre': nombre,
                         'categoria': cat,

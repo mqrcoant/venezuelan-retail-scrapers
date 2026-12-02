@@ -1,6 +1,6 @@
 """Ejecuta cada tienda desde su carpeta y publica únicamente salidas nuevas.
 
-Uso: python pipeline.py --list | --store kalea | --all
+Uso: python pipeline.py --list | --store kalea | --good | --all
 Los CSV de trabajo permanecen junto al scraper; los Excel finales van a zz-finales/.
 """
 
@@ -14,6 +14,7 @@ import subprocess
 import sys
 import shutil
 import zipfile
+import unicodedata
 from datetime import datetime, timezone
 
 import pandas as pd
@@ -57,7 +58,8 @@ OPTIONAL_CSV = {"farmago": {"pharmago-faltantes.csv"},
 NEEDS_BCV = {"farmago", "locatel", "farma-actual"}
 RESUME_ENV = {"saas": "SAAS_RESUME", "emporium": "EMPORIUM_RESUME",
               "superfreshmarket": "SUPERFRESH_RESUME", "tucentralonline": "TUCENTRAL_RESUME",
-              "farmatencion": "FARMATENCION_RESUME", "farmatodo": "FARMATODO_RESUME"}
+              "farmatencion": "FARMATENCION_RESUME", "farmatodo": "FARMATODO_RESUME",
+              "plansuarez": "PLANSUAREZ_RESUME"}
 
 # Farmatodo conserva el JSON anidado original con precios y stock por ciudad.
 JSON_OUTPUTS = {"farmatodo": ["farmatodo_multicity.json"]}
@@ -85,9 +87,18 @@ GOOD_OUTPUTS = {
     "rio-market-final": ["riomarket_maestro_total.xlsx"],
     "saas-final": ["saas/prods_saas.xlsx"],
     "superfreshmarket-final": ["maestro_super_fresh_market.xlsx"],
+    "tucentralonline-semi-final": ["tucentralonline/inventario_consolidado_tucentral.xlsx", "tucentralonline/inventario_por_sede_tucentral.xlsx"],
     "tuzonamarket-final": ["productos_tuzonamarket_completo.xlsx"],
     "viva-final": ["catalogo_viva.xlsx"],
 }
+
+
+def good_stores() -> list[str]:
+    status = (ROOT / "ESTADO_PRECIOS.md").read_text(encoding="utf-8")
+    approved = {line.split("|")[1].strip() for line in status.splitlines()
+                if line.startswith("|")}
+    return [name for name, (script, _, _) in STORES.items()
+            if Path(script).parent.name in approved]
 
 
 def zip_good() -> int:
@@ -133,10 +144,31 @@ def run_script(script: Path, timeout: int, run_id: str) -> tuple[int, Path]:
             return 124, log
 
 
+def parse_extraction_dates(values: pd.Series) -> pd.Series:
+    values = values.astype(str).str.strip()
+    date_format = '%d-%m-%Y' if values.str.fullmatch(r'\d{2}-\d{2}-\d{4}').all() else 'mixed'
+    return pd.to_datetime(values, format=date_format, errors='coerce')
+
+
+def validate_extraction_dates(frame: pd.DataFrame) -> str:
+    for column in frame.columns:
+        normalized = ''.join(c for c in unicodedata.normalize('NFD', str(column).lower())
+                             if not unicodedata.combining(c))
+        if 'fecha' in normalized and 'extrac' in normalized:
+            values = frame[column].fillna('').astype(str).str.strip()
+            if not values.ne('').all():
+                raise ValueError(f"Hay filas sin fecha de extracción en {column}")
+            if parse_extraction_dates(values).isna().any():
+                raise ValueError(f"Hay fechas de extracción inválidas en {column}")
+            return column
+    raise ValueError("Falta la columna fecha_extraccion; no se publica el catálogo")
+
+
 def publish_csv(csv_file: Path, output_dir: Path) -> tuple[Path, int]:
     frame = pd.read_csv(csv_file, dtype=str, encoding="utf-8-sig", low_memory=False)
     if frame.empty:
         raise ValueError(f"CSV vacío: {csv_file}")
+    validate_extraction_dates(frame)
     # Conservar identificadores como texto (ceros iniciales); tipar precios cuando
     # toda la columna no vacía representa números.
     for column in frame.columns:
@@ -249,8 +281,10 @@ def run_store(name: str, timeout: int, run_id: str) -> dict:
             target = final_dir / filename
             if not target.exists() or datetime.fromtimestamp(target.stat().st_mtime, timezone.utc) < started:
                 raise FileNotFoundError(f"No se generó Excel nuevo: {target}")
-            if pd.read_excel(target, nrows=1).empty:
+            frame = pd.read_excel(target, dtype=str)
+            if frame.empty:
                 raise ValueError(f"Excel sin productos: {target}")
+            validate_extraction_dates(frame)
             outputs.append({"ruta": str(target.relative_to(ROOT)), "bytes": target.stat().st_size})
         if not outputs:
             raise FileNotFoundError("El script terminó sin producir archivos finales nuevos")
@@ -316,6 +350,7 @@ def main() -> int:
     choice = parser.add_mutually_exclusive_group(required=True)
     choice.add_argument("--store", choices=sorted(set(STORES) | set(SKIP) | {"dataprecio"}))
     choice.add_argument("--all", action="store_true")
+    choice.add_argument("--good", action="store_true", help="ejecuta solo tiendas con precios aprobados en ESTADO_PRECIOS.md")
     choice.add_argument("--list", action="store_true")
     choice.add_argument("--zip-good", action="store_true", help="comprime los Excel verificados sin volver a scrapear")
     parser.add_argument("--exclude", nargs="*", default=[], choices=sorted(set(STORES) | set(SKIP) | {"dataprecio"}))
@@ -331,7 +366,7 @@ def main() -> int:
     FINALES.mkdir(exist_ok=True)
     LOGS.mkdir(exist_ok=True)
     run_id = datetime.now().strftime("%Y%m%d_%H%M%S")
-    names = [args.store] if args.store else list(STORES) + ["dataprecio"]
+    names = [args.store] if args.store else good_stores() if args.good else list(STORES) + ["dataprecio"]
     names = [name for name in names if name not in args.exclude]
     results = []
     for name in names:
@@ -352,7 +387,7 @@ def main() -> int:
         (LOGS / f"{run_id}_resumen.json").write_text(
             json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8"
         )
-    return 1 if any(item["estado"] == "error" for item in results) else 0
+    return 1 if any(item["estado"] in {"error", "pendiente"} for item in results) else 0
 
 
 if __name__ == "__main__":

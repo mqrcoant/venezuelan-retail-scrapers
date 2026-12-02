@@ -1,4 +1,5 @@
 import os
+import datetime as dt
 import requests
 import pandas as pd
 import time
@@ -64,7 +65,8 @@ def scrape_kuantip_orphans_stealth():
                 print(f"   La página {page} vino vacía. Finalizando paginación temprana.")
                 break
                 
-            all_items.extend(items)
+            fecha = dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds")
+            all_items.extend({**item, 'fecha_extraccion': fecha} for item in items)
             
             # --- ESPERA ALEATORIA PARA PASAR DESAPERCIBIDO ---
             tiempo_espera = random.uniform(2.5, 5.8)

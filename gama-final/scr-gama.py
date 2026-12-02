@@ -1,3 +1,4 @@
+import datetime as dt
 import csv
 import time
 import requests
@@ -31,10 +32,9 @@ def obtener_productos_por_categoria(category_code, warehouse="S007", page_size=1
         }
 
         try:
-            response = requests.get(url, headers=headers)
+            response = requests.get(url, headers=headers, timeout=40)
             if response.status_code != 200:
-                print(f"Error {response.status_code} al consultar la categoría {category_code}")
-                break
+                raise RuntimeError(f"Error {response.status_code} al consultar la categoría {category_code}")
 
             data = response.json()
 
@@ -51,8 +51,7 @@ def obtener_productos_por_categoria(category_code, warehouse="S007", page_size=1
             time.sleep(0.5)
 
         except Exception as e:
-            print(f"Excepción en categoría {category_code}: {e}")
-            break
+            raise RuntimeError(f"No se completó la categoría {category_code}") from e
 
     return all_products
 
@@ -117,6 +116,7 @@ def procesar_catalogo():
             precio_final = p.get("totalWithVatPrice", {}).get("formattedValue") or p.get("price", {}).get("formattedValue", "N/A")
 
             productos_procesados.append({
+                "fecha_extraccion": dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                 "SKU_Interno": sku,
                 "Nombre": nombre,
                 "Categoria_Principal": categoria_principal,
@@ -133,7 +133,7 @@ def procesar_catalogo():
         fieldnames = [
             "SKU_Interno", "Nombre", "Categoria_Principal", 
             "Subcategorias", "Precio_Base", "IVA_Ref", 
-            "Precio_Final", "Imagen_URL"
+            "Precio_Final", "Imagen_URL", "fecha_extraccion"
         ]
         writer = csv.DictWriter(archivo_csv, fieldnames=fieldnames)
         

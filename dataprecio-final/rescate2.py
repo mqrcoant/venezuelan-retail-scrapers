@@ -1,3 +1,4 @@
+import datetime as dt
 from playwright.sync_api import sync_playwright
 import urllib.parse
 import pandas as pd
@@ -107,6 +108,7 @@ def extraer_tienda_rescate(context, nombre_tienda, pagina_inicio):
                 
                 if tienda_actual and precio_limpio:
                     datos_tienda.append({
+                        "fecha_extraccion": dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                         "ID_Dataprecio": id_producto,
                         "Nombre": nombre,
                         "Tienda": tienda_actual.strip(),

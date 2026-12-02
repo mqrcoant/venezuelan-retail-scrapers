@@ -218,7 +218,7 @@ class FarmatodoPipelineTests(unittest.TestCase):
                         patch.object(pipeline, "LOGS", root / "logs"), \
                         patch.object(pipeline, "FINALES", root / "zz-finales"), \
                         patch.object(pipeline, "run_store", side_effect=run):
-                    self.assertEqual(pipeline.main(), 0)
+                    self.assertEqual(pipeline.main(), 1)
                 self.assertEqual(seen, ["1" if resume else "0"])
 
 

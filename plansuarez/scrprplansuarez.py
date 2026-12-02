@@ -1,4 +1,6 @@
+import datetime as dt
 import csv
+import json
 import os
 import random
 import re
@@ -14,6 +16,7 @@ from urllib3.util.retry import Retry
 BASE_URL = "https://www.plansuarez.com"
 REQUEST_TIMEOUT = 40
 ARCHIVO_SALIDA = Path(__file__).resolve().parent / "catalogo_plansuarez.csv"
+CHECKPOINT = Path(__file__).resolve().parents[1] / 'logs/plansuarez_fichas_checkpoint.jsonl'
 COLUMNAS = [
     "product_id",
     "ean",
@@ -26,6 +29,7 @@ COLUMNAS = [
     "moneda_precio_principal",
     "imagen_url",
     "producto_url",
+    "fecha_extraccion",
 ]
 HEADERS = {
     "User-Agent": (
@@ -34,6 +38,41 @@ HEADERS = {
     ),
     "Accept-Language": "es-ES,es;q=0.9",
 }
+
+
+class VerificacionAcceso(RuntimeError):
+    pass
+
+
+class CacheFichas(dict):
+    """Guarda cada ficha confirmada; reanudar conserva su fecha real de extracción."""
+    def __init__(self, path, scope, resume=False):
+        super().__init__()
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if resume and self.path.exists():
+            valid_end = 0
+            with self.path.open('rb') as source:
+                if json.loads(next(source).decode('utf-8')) != {'scope': scope}:
+                    raise ValueError('Cambió el alcance de Plan Suárez; ejecuta sin --resume')
+                valid_end = source.tell()
+                for line in source:
+                    if not line.endswith(b'\n'):
+                        break
+                    record = json.loads(line.decode('utf-8'))
+                    if not record['datos'].get('fecha_extraccion'):
+                        raise ValueError('Checkpoint de Plan Suárez sin fecha de extracción')
+                    dict.__setitem__(self, record['id'], record['datos'])
+                    valid_end = source.tell()
+            with self.path.open('r+b') as output:
+                output.truncate(valid_end)
+        else:
+            self.path.write_text(json.dumps({'scope': scope}) + '\n', encoding='utf-8')
+
+    def __setitem__(self, key, value):
+        with self.path.open('a', encoding='utf-8') as output:
+            output.write(json.dumps({'id': key, 'datos': value}, ensure_ascii=False, default=str) + '\n')
+        super().__setitem__(key, value)
 
 
 def crear_sesion():
@@ -107,8 +146,8 @@ def leer_html(resp):
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
     titulo = soup.title.get_text(" ", strip=True).lower() if soup.title else ""
-    if any(texto in titulo for texto in ("one moment", "just a moment", "attention required")):
-        raise RuntimeError(f"Plan Suárez devolvió una verificación de acceso en {resp.url}")
+    if any(texto in titulo for texto in ("one moment", "just a moment", "un momento", "attention required")):
+        raise VerificacionAcceso(f"Plan Suárez devolvió una verificación de acceso en {resp.url}")
     return soup
 
 
@@ -123,7 +162,7 @@ def obtener_categorias(session):
         etiqueta = main_a.select_one(".links-text") if main_a else None
         cat_padre = (etiqueta or main_a).get_text(strip=True) if main_a else "General"
 
-        sub_links = main_li.select(".dropdown-menu a[href*='product/category']")
+        sub_links = main_li.select(".dropdown-menu a[href*='product/category'], .collapse a[href*='product/category']")
 
         if sub_links:
             for sub_a in sub_links:
@@ -220,6 +259,7 @@ def scrapear_categoria(session, cat_info):
             precios = extraer_precios(card.select_one(".price") or card)
 
             productos_cat.append({
+                "fecha_extraccion": dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                 "product_id": prod_id,
                 "ean": ean,
                 "nombre": nombre,
@@ -271,7 +311,9 @@ def precios_vacios():
 def completar_precios_desde_fichas(session, productos, cache=None):
     """Confirma los precios y rescata el EAN de la ficha si faltaba en el listado."""
     cache = {} if cache is None else cache
-    for producto in productos:
+    for index, producto in enumerate(productos, 1):
+        if index == 1 or index % 25 == 0:
+            print(f'  Consultando ficha {index}/{len(productos)}; {len(cache)} precios confirmados', flush=True)
         prod_id = str(producto["product_id"])
         url = f"{BASE_URL}/index.php?route=product/product&product_id={prod_id}"
         producto["producto_url"] = url
@@ -280,6 +322,7 @@ def completar_precios_desde_fichas(session, productos, cache=None):
             producto["precio_sin_iva_bs"] = cache[prod_id]["precio_sin_iva_bs"]
             producto["precio_principal"] = cache[prod_id]["precio_principal"]
             producto["moneda_precio_principal"] = cache[prod_id]["moneda_precio_principal"]
+            producto['fecha_extraccion'] = cache[prod_id]['fecha_extraccion']
             if not producto["ean"] and cache[prod_id].get("ean_ficha"):
                 producto["ean"] = cache[prod_id]["ean_ficha"]
             continue
@@ -310,12 +353,18 @@ def completar_precios_desde_fichas(session, productos, cache=None):
                         if not producto["imagen_url"] or "placeholder" in producto["imagen_url"]:
                             producto["imagen_url"] = src_ficha
 
+        except VerificacionAcceso:
+            producto.update(precios_vacios())
+            raise
         except (requests.RequestException, ValueError, RuntimeError) as e:
             print(f"  [ADVERTENCIA] Producto {prod_id}: {e}")
             producto.update(precios_vacios())
+            raise RuntimeError(f'No se pudo confirmar la ficha de {prod_id}; se conserva el progreso') from e
         else:
-            cache[prod_id] = {**precios, "ean_ficha": ean_ficha}
+            cache[prod_id] = {**precios, "ean_ficha": ean_ficha,
+                             'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec='seconds')}
             producto.update(precios)
+            producto['fecha_extraccion'] = cache[prod_id]['fecha_extraccion']
         finally:
             time.sleep(random.uniform(0.4, 1.0))
 
@@ -353,18 +402,37 @@ def guardar_csv(productos, archivo=ARCHIVO_SALIDA):
 
 
 def main():
-    with crear_sesion() as session:
+    mode = os.environ.get('PLANSUAREZ_TRANSPORT', 'auto')
+    if mode not in ('auto', 'http', 'browser'):
+        raise ValueError('PLANSUAREZ_TRANSPORT debe ser auto, http o browser')
+    if mode != 'browser':
+        try:
+            with crear_sesion() as session:
+                ejecutar(session)
+            return
+        except VerificacionAcceso:
+            if mode == 'http':
+                raise
+            print('Verificación de acceso por HTTP; se inicia una corrida nueva con navegador.', flush=True)
+    if __package__:
+        from .browser_session import BrowserSession
+    else:
+        from browser_session import BrowserSession
+    with BrowserSession() as session:
         ejecutar(session)
 
 
-def ejecutar(session, archivo=ARCHIVO_SALIDA):
+def ejecutar(session, archivo=ARCHIVO_SALIDA, checkpoint=None):
     """El CSV publicable se reemplaza solo después de completar todas las categorías."""
     print("Obteniendo árbol de categorías...")
     categorias = obtener_categorias(session)
     print(f"Se encontraron {len(categorias)} subcategorías.")
 
     todos_los_productos = []
-    cache_precios = {}
+    checkpoint = CHECKPOINT if checkpoint is None else Path(checkpoint)
+    cache_precios = CacheFichas(checkpoint, sorted(cat['url'] for cat in categorias),
+                               resume=os.environ.get('PLANSUAREZ_RESUME') == '1')
+    print(f'Fichas confirmadas en el checkpoint: {len(cache_precios)}', flush=True)
     for cat in categorias:
         print(f"Scrapeando: {cat['categoria_padre']} > {cat['subcategoria']}")
         prods = scrapear_categoria(session, cat)
@@ -378,6 +446,7 @@ def ejecutar(session, archivo=ARCHIVO_SALIDA):
     productos = list({p["product_id"]: p for p in todos_los_productos}.values())
     validar_productos(productos)
     guardar_csv(productos, archivo)
+    checkpoint.unlink(missing_ok=True)
 
     print(
         f"\n¡Listo! Se guardaron {len(productos)} productos en '{archivo}'."

@@ -1,3 +1,29 @@
+<!-- corrida-actual-inicio -->
+## Corrida del 01/12/2026 18:10 (Venezuela)
+
+Abrir los Excel de esta carpeta. Las tiendas fallidas conservan su catálogo anterior; no representan una extracción de hoy.
+
+Farmatodo queda excluido de la corrida y de la entrega por indicación del usuario: su catálogo ya está actualizado.
+
+| Tienda | Resultado | Archivos nuevos |
+|---|---|---|
+| celicor | Sitio en mantenimiento (HTTP 503; Retry-After: 3600 s), comprobado el 01/12 a las 18:56. | [Log](../logs/20261201_181030_celicor-final_scrpr-celicor-cast.log) |
+| emporium | Actualizada; fecha verificada por fila | [catalogo_emporium.xlsx](emporium/catalogo_emporium.xlsx), [revisar_emporium.xlsx](emporium/revisar_emporium.xlsx) |
+| gama | Actualizada; fecha verificada por fila | [catalogo_gama_con_imagenes.xlsx](catalogo_gama_con_imagenes.xlsx) |
+| kalea | Actualizada; fecha verificada por fila | [kalea_catalogo_completo.xlsx](kalea/kalea_catalogo_completo.xlsx), [kalea_caracas_estandar.xlsx](kalea/kalea_caracas_estandar.xlsx), [kalea_caracas_ecom.xlsx](kalea/kalea_caracas_ecom.xlsx), [kalea_caracas_faltantes.xlsx](kalea/kalea_caracas_faltantes.xlsx), [kalea_carabobo_estandar.xlsx](kalea/kalea_carabobo_estandar.xlsx), [kalea_carabobo_ecom.xlsx](kalea/kalea_carabobo_ecom.xlsx), [kalea_carabobo_faltantes.xlsx](kalea/kalea_carabobo_faltantes.xlsx) |
+| locatel | Actualizada; fecha verificada por fila | [prods_locatel.xlsx](locatel/prods_locatel.xlsx) |
+| madison | Límite de consultas (HTTP 429; Retry-After: 60 s), incluso después de esperar y consultar un lote menor; comprobado el 01/12 a las 18:38. | [Log](../logs/20261201_181030_madison-final_scrap-madisoncenter.log) |
+| MiBodega | Actualizada; fecha verificada por fila | [mibodega_maestro_total.xlsx](mibodega_maestro_total.xlsx) |
+| rio-market | Actualizada; fecha verificada por fila | [riomarket_maestro_total.xlsx](riomarket_maestro_total.xlsx) |
+| saas | Actualizada; fecha verificada por fila | [prods_saas.xlsx](saas/prods_saas.xlsx), [saas-faltantes.xlsx](saas/saas-faltantes.xlsx), [saas-sin-precio.xlsx](saas/saas-sin-precio.xlsx) |
+| superfreshmarket | Actualizada; fecha verificada por fila | [maestro_super_fresh_market.xlsx](maestro_super_fresh_market.xlsx) |
+| tucentralonline | En ejecución o en cola |  |
+| tuzonamarket | Actualizada; fecha verificada por fila | [productos_tuzonamarket_completo.xlsx](productos_tuzonamarket_completo.xlsx) |
+| viva | Actualizada; fecha verificada por fila | [catalogo_viva.xlsx](catalogo_viva.xlsx) |
+
+Los datos y conteos de la revisión anterior se conservan debajo como referencia histórica.
+<!-- corrida-actual-fin -->
+
 # Catálogos de nuevas corridas
 
 **Farmatodo (28/11/2026):** el pipeline publica `farmatodo/farmatodo_multicity.json` en formato JSON nativo. La reanudación con los archivos locales existentes conserva 7.828 productos, 56 ciudades y 320.836 registros regionales. Es una comprobación de estructura/cobertura del catálogo recibido, no una nueva consulta de precios. El JSON voluminoso queda local, excluido de Git. Ver [notas de Farmatodo](../farmatodo/farmatodo-notes.md).

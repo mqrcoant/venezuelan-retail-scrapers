@@ -1,3 +1,4 @@
+import datetime as dt
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -180,6 +181,7 @@ def extraer_filas_tabla(driver, producto):
 
             vistos.add(clave)
             filas.append({
+                "fecha_extraccion": dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                 "Producto": producto,
                 "Zona": zona,
                 "Principio Activo": principio,
@@ -211,6 +213,7 @@ def extraer_filas_tabla(driver, producto):
                 if clave not in vistos:
                     vistos.add(clave)
                     filas.append({
+                        "fecha_extraccion": dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                         "Producto": producto,
                         "Zona": zona,
                         "Principio Activo": principio,

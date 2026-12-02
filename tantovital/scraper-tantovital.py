@@ -1,3 +1,4 @@
+import datetime as dt
 from bs4 import BeautifulSoup
 import pandas as pd
 import re
@@ -153,6 +154,7 @@ def scrape_cadena():
                                 llave = (barcode_final, nombre)
                                 if llave not in diccionario_productos:
                                     diccionario_productos[llave] = {
+                                        'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                                         'SKU / Barcode': barcode_final,
                                         'Nombre': nombre,
                                         'Precio Final REF': precio,

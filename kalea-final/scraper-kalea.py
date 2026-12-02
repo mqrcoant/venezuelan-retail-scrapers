@@ -1,3 +1,4 @@
+import datetime as dt
 import requests
 import time
 import re
@@ -136,6 +137,7 @@ def scrape_kalea_catalog(store_name, store_id, rate):
 
             # Diccionario final del producto
             prod_dict = {
+                "fecha_extraccion": dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                 "ean": ean_limpio,
                 "name": nombre,
                 "brand": item.get("brand"),
@@ -169,7 +171,7 @@ def scrape_kalea_catalog(store_name, store_id, rate):
     columnas = [
         "ean", "name", "brand", "department", "category", "quantity",
         "price_base_bs", "price_final_bs", "price_base_ref", "price_final_ref", 
-        "price_kg_bs", "price_kg_ref", "stock", "image_url" 
+        "price_kg_bs", "price_kg_ref", "stock", "image_url", "fecha_extraccion"
     ]
     
     exportar_xlsx(f"kalea_{store_name}_estandar.xlsx", productos_estandar, columnas)

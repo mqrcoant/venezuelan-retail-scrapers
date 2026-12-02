@@ -1,3 +1,4 @@
+import datetime as dt
 import requests
 from bs4 import BeautifulSoup
 import csv
@@ -121,8 +122,8 @@ def scrapear_catalogo():
     reanudar = os.environ.get('EMPORIUM_RESUME') == '1' and CHECKPOINT.exists() and CSV_PATH.exists()
     if reanudar:
         with CSV_PATH.open(newline='', encoding='utf-8-sig') as entrada:
-            if 'imagen' not in next(csv.reader(entrada), []):
-                raise RuntimeError('El CSV anterior no tiene imagen; ejecuta Emporium sin --resume')
+            if not {'imagen', 'fecha_extraccion'}.issubset(next(csv.reader(entrada), [])):
+                raise RuntimeError('El CSV anterior no tiene imagen o fecha_extraccion; ejecuta Emporium sin --resume')
     estado = json.loads(CHECKPOINT.read_text(encoding='utf-8')) if reanudar else {'categoria': 0, 'pagina': 1}
     vistos = set()
     if reanudar:
@@ -133,7 +134,7 @@ def scrapear_catalogo():
     with CSV_PATH.open(mode='a' if reanudar else 'w', newline='', encoding='utf-8') as csv_file:
         writer = csv.writer(csv_file, delimiter=',', quotechar='"', quoting=csv.QUOTE_MINIMAL)
         if not reanudar:
-            writer.writerow(['codigo_interno', 'barcode', 'nombre', 'precio_base_ref', 'precio_final_ref', 'categoria', 'imagen'])
+            writer.writerow(['codigo_interno', 'barcode', 'nombre', 'precio_base_ref', 'precio_final_ref', 'categoria', 'imagen', 'fecha_extraccion'])
 
         for indice, (cat_code, cat_name) in enumerate(CATEGORIAS.items()):
             if indice < estado['categoria']:
@@ -171,6 +172,7 @@ def scrapear_catalogo():
                     precio_ref = float(precio_tag.text.strip().replace('$', '')) if precio_tag else 0.0
 
                     productos_en_pagina.append({
+                        'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                         'codigo_interno': codigo_interno,
                         'nombre': nombre,
                         'precio_base_ref': precio_ref,
@@ -187,7 +189,7 @@ def scrapear_catalogo():
                 for res in resultados:
                     writer.writerow([
                         res['codigo_interno'], res['barcode'], res['nombre'], 
-                        res['precio_base_ref'], res['precio_final_ref'], res['categoria'], res['imagen']
+                        res['precio_base_ref'], res['precio_final_ref'], res['categoria'], res['imagen'], res['fecha_extraccion']
                     ])
                     vistos.add(res['codigo_interno'])
                     print(f"Guardado: {res['nombre'][:30]}... | ${res['precio_base_ref']} | Cod: {res['barcode']}")

@@ -1,3 +1,4 @@
+import datetime as dt
 import undetected_chromedriver as uc
 from bs4 import BeautifulSoup
 import pandas as pd
@@ -103,6 +104,7 @@ def scrape_mibodega_global(driver, max_pages=None):
                 imagen_url = re.sub(r'-\d+x\d+\.(jpg|png|webp)$', r'.\1', imagen_url)
                 
             productos_basicos.append({
+                'fecha_extraccion': dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                 'SKU / Barcode': "N/A", 
                 'Nombre': nombre,
                 'Categorias': categorias,

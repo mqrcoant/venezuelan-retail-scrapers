@@ -1,3 +1,4 @@
+import datetime as dt
 import csv
 import time
 import logging
@@ -62,10 +63,17 @@ def scrape_celicor():
             "page": page
         }
 
-        resp = session.get(API_URL, params=params)
+        for attempt in range(3):
+            resp = session.get(API_URL, params=params, timeout=40)
+            if resp.status_code not in (429, 500, 502, 503, 504) or attempt == 2:
+                break
+            retry_after = resp.headers.get('Retry-After', '0').strip()
+            delay = max(5 * (attempt + 1), int(retry_after) if retry_after.isdigit() else 0)
+            if delay > 60:
+                raise RuntimeError(f"Celicor no disponible: HTTP {resp.status_code}; el servidor solicita reintentar en {delay}s")
+            time.sleep(delay)
         if resp.status_code != 200:
-            logging.error("Error HTTP %s en página %s", resp.status_code, page)
-            break
+            raise RuntimeError(f"Error HTTP {resp.status_code} en página {page}; no se publica un catálogo parcial")
 
         data = resp.json()
         items = data.get("items", [])
@@ -76,6 +84,7 @@ def scrape_celicor():
             tiers_data = parse_pricing_tiers(item.get("pricingTiers", []))
             
             product_data = {
+                "fecha_extraccion": dt.datetime.now(dt.timezone(dt.timedelta(hours=-4))).isoformat(timespec="seconds"),
                 "id": item.get("id", ""),
                 "ean_sku": item.get("sku") or "",
                 "nombre": item.get("name", ""),

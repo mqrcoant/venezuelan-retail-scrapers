@@ -3,7 +3,9 @@ import os
 
 # 1. Cargar el archivo original
 archivo_origen = 'prods_dataprecio.csv'
-df = pd.read_csv(archivo_origen)
+df = pd.read_csv(archivo_origen, dtype=str)
+if 'fecha_extraccion' not in df or df['fecha_extraccion'].fillna('').str.strip().eq('').any():
+    raise ValueError('El catálogo no tiene fecha_extraccion; repite la extracción antes de separar')
 
 # 2. Crear la carpeta "comercios-separados"
 carpeta_salida = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'zz-finales', 'dataprecio')
